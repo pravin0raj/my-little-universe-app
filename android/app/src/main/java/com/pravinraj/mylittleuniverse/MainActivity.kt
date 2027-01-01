@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.Image
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.graphics.Color
@@ -952,7 +953,20 @@ private fun WelcomeScreen(onEnter: () -> Unit) {
 private fun GoogleAuthScreen(busy:Boolean,status:String,onSignIn:()->Unit) {
     val motion=rememberInfiniteTransition(label="auth-hearts")
     val pulse by motion.animateFloat(.92f,1.06f,infiniteRepeatable(tween(2100),RepeatMode.Reverse),label="auth-pulse")
-    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF090522),Color(0xFF26065B),Color(0xFF4B087A),Color(0xFF10051F))))) {
+    Box(Modifier.fillMaxSize()) {
+        Image(
+            painter = painterResource(id = R.drawable.universe_splash),
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Crop
+        )
+        Box(
+            Modifier.fillMaxSize().background(
+                Brush.verticalGradient(
+                    listOf(Color(0xA0090522), Color(0x9926065B), Color(0xB010051F))
+                )
+            )
+        )
         Box(Modifier.align(Alignment.TopEnd).offset(70.dp,(-55).dp).size(230.dp).graphicsLayer { alpha=.18f*pulse }.background(Color(0xFFFF42D2),CircleShape))
         Box(Modifier.align(Alignment.BottomStart).offset((-80).dp,60.dp).size(250.dp).graphicsLayer { alpha=.16f*pulse }.background(Color(0xFF8C45FF),CircleShape))
         listOf("♡","♥","✦","♡","♥").forEachIndexed { i,h ->
