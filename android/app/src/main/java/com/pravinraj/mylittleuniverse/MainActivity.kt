@@ -282,9 +282,11 @@ class MainActivity : ComponentActivity() {
             primary = Rose, secondary = Gold, background = Ink, surface = Plum,
             onPrimary = Ink, onSecondary = Ink, onBackground = Cream, onSurface = Cream
         )) {
-            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF54283E), Plum, Ink)))) {
+            Box(Modifier.fillMaxSize()) {
                 if (token == null && !hasEntered) {
                     ReferenceWelcomeScreen(onEnter = { hasEntered = true })
+                } else if (token == null) {
+                    GoogleAuthScreen(busy = busy, status = status, onSignIn = ::signIn)
                 } else {
                 Column(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
                     Spacer(Modifier.height(12.dp))
@@ -299,9 +301,6 @@ class MainActivity : ComponentActivity() {
                         }) { Text("Sign out", color = Gold) }
                     }
                     when {
-                        token == null -> {
-                            GoogleAuthScreen(busy = busy, status = status, onSignIn = ::signIn)
-                        }
                         screen == "home" -> {
                             Spacer(Modifier.height(10.dp))
                             Text("Memories with YOU ♡", color = Cream, fontSize = 31.sp, fontWeight = FontWeight.Medium)
@@ -961,22 +960,12 @@ private fun GoogleAuthScreen(busy:Boolean,status:String,onSignIn:()->Unit) {
             contentScale = ContentScale.Crop
         )
         Box(
-            Modifier.fillMaxSize().background(
-                Brush.verticalGradient(
-                    listOf(Color(0xA0090522), Color(0x9926065B), Color(0xB010051F))
-                )
-            )
+            Modifier.fillMaxSize().background(Color(0x66030B20))
         )
-        Box(Modifier.align(Alignment.TopEnd).offset(70.dp,(-55).dp).size(230.dp).graphicsLayer { alpha=.18f*pulse }.background(Color(0xFFFF42D2),CircleShape))
-        Box(Modifier.align(Alignment.BottomStart).offset((-80).dp,60.dp).size(250.dp).graphicsLayer { alpha=.16f*pulse }.background(Color(0xFF8C45FF),CircleShape))
-        listOf("♡","♥","✦","♡","♥").forEachIndexed { i,h ->
-            Text(h,color=if(i%2==0)Color(0xFFFF56D9) else Color(0xFFFFC65C),fontSize=24.sp,
-                modifier=Modifier.align(if(i%2==0)Alignment.TopStart else Alignment.CenterEnd).offset(x=(20+i*13).dp,y=(90+i*105).dp).graphicsLayer { translationY=pulse*7f })
-        }
         Column(Modifier.fillMaxSize().padding(horizontal=24.dp,vertical=30.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
-            Text("♡",color=Color(0xFFFF62DC),fontSize=65.sp)
-            Text("My Little",color=Color.White,fontSize=36.sp,fontWeight=FontWeight.Light)
-            Text("Universe",color=Color(0xFFFFC34D),fontSize=43.sp,fontWeight=FontWeight.Bold)
+            Text("♡",color=Color(0xFF72E8FF),fontSize=58.sp)
+            Text("My Little",color=Color.White,fontSize=36.sp,fontWeight=FontWeight.Light, fontFamily=androidx.compose.ui.text.font.FontFamily.Cursive)
+            Text("Universe",color=Color(0xFFFFD36A),fontSize=44.sp,fontWeight=FontWeight.Bold, fontFamily=androidx.compose.ui.text.font.FontFamily.Cursive)
             Text("Memories  •  Forever",color=Color(0xFFFFDDF5),fontSize=13.sp,letterSpacing=1.3.sp)
             Spacer(Modifier.height(38.dp))
             Surface(color=Color(0xFF19083F).copy(alpha=.88f),shape=RoundedCornerShape(28.dp),border=androidx.compose.foundation.BorderStroke(1.5.dp,Color(0xFFE44BFF)),modifier=Modifier.fillMaxWidth()) {
