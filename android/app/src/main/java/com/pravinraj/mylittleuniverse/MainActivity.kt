@@ -723,9 +723,7 @@ class MainActivity : ComponentActivity() {
                             .then(
                                 if (expanded) Modifier
                                     .windowInsetsPadding(WindowInsets.navigationBars)
-                                    .windowInsetsPadding(WindowInsets.safeDrawing.only(
-                                        androidx.compose.foundation.layout.WindowInsetsSides.Bottom
-                                    ))
+                                    .padding(bottom = 20.dp)
                                 else Modifier
                             )
                             .padding(horizontal=10.dp, vertical=8.dp),
