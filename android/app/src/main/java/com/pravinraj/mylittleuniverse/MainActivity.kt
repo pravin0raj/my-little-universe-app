@@ -644,6 +644,15 @@ class MainActivity : ComponentActivity() {
                 controlsVisible = false
             }
         }
+        LaunchedEffect(fullScreen) {
+            if (!fullScreen && prepared) {
+                delay(250)
+                try {
+                    inlineVideoView?.seekTo(position)
+                    if (playing) inlineVideoView?.start()
+                } catch (_: Exception) {}
+            }
+        }
         fun clock(ms: Int): String {
             val sec = (ms / 1000).coerceAtLeast(0)
             return "%02d:%02d".format(sec / 60, sec % 60)
