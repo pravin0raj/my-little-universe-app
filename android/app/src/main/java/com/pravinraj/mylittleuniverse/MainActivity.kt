@@ -299,25 +299,7 @@ class MainActivity : ComponentActivity() {
                     }
                     when {
                         token == null -> {
-                            Spacer(Modifier.height(70.dp))
-                            Text("A universe of", color = Cream, fontSize = 22.sp)
-                            Text("little memories.", color = Cream, fontSize = 38.sp, fontWeight = FontWeight.SemiBold)
-                            Spacer(Modifier.height(16.dp))
-                            Text("Every photograph, every melody, every little moment — kept together.", color = Color(0xFFE0B5BD), fontSize = 15.sp, lineHeight = 23.sp)
-                            Spacer(Modifier.height(32.dp))
-                            Surface(shape = RoundedCornerShape(22.dp), color = Color(0xFF63354D).copy(alpha=.65f), modifier = Modifier.fillMaxWidth()) {
-                                Column(Modifier.padding(22.dp)) {
-                                    Text("Your memories stay yours.", color = Cream, fontSize = 19.sp, fontWeight = FontWeight.Medium)
-                                    Spacer(Modifier.height(8.dp))
-                                    Text("Sign in with an authorized Google account to open your private collection.", color = Color(0xFFE0B5BD), fontSize = 13.sp)
-                                    Spacer(Modifier.height(20.dp))
-                                    Button(onClick = ::signIn, enabled = !busy, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
-                                        Text(if (busy) "Please wait…" else "Continue with Google", modifier = Modifier.padding(vertical=7.dp))
-                                    }
-                                }
-                            }
-                            Spacer(Modifier.height(18.dp))
-                            Text(status, color = Color(0xFFD4AAB5), fontSize = 12.sp)
+                            GoogleAuthScreen(busy = busy, status = status, onSignIn = ::signIn)
                         }
                         screen == "home" -> {
                             Spacer(Modifier.height(10.dp))
@@ -936,56 +918,81 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun WelcomeScreen(onEnter: () -> Unit) {
-    val motion = rememberInfiniteTransition(label = "welcome-motion")
-    val glow by motion.animateFloat(
-        initialValue = 0.72f, targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(2200, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-        label = "welcome-glow"
-    )
-    val drift by motion.animateFloat(
-        initialValue = -10f, targetValue = 10f,
-        animationSpec = infiniteRepeatable(tween(3600, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-        label = "welcome-drift"
-    )
-    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF6A344E), Color(0xFF32182B), Ink)))) {
-        Box(Modifier.align(Alignment.TopStart).offset(x = (-70).dp, y = 90.dp).size(220.dp)
-            .graphicsLayer { alpha = 0.16f * glow }.background(Rose, CircleShape))
-        Box(Modifier.align(Alignment.BottomEnd).offset(x = 85.dp, y = 35.dp).size(250.dp)
-            .graphicsLayer { alpha = 0.12f * glow }.background(Gold, CircleShape))
-        Column(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 30.dp, vertical = 34.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            Text("✧", color = Gold, fontSize = 22.sp, modifier = Modifier.graphicsLayer { translationY = drift })
-            Spacer(Modifier.height(20.dp))
-            Text("♡", color = Gold, fontSize = 68.sp, fontWeight = FontWeight.Light,
-                modifier = Modifier.graphicsLayer { scaleX = glow; scaleY = glow })
-            Spacer(Modifier.height(22.dp))
-            Text("A PLACE FOR", color = Color(0xFFE7C3CC), fontSize = 11.sp, letterSpacing = 5.sp)
-            Spacer(Modifier.height(9.dp))
-            Text("My Little", color = Cream, fontSize = 43.sp, fontWeight = FontWeight.Light)
-            Text("Universe", color = Cream, fontSize = 47.sp, fontWeight = FontWeight.SemiBold)
-            Spacer(Modifier.height(18.dp))
-            Box(Modifier.width(54.dp).height(1.dp).background(Brush.horizontalGradient(listOf(Color.Transparent, Gold, Color.Transparent))))
-            Spacer(Modifier.height(20.dp))
-            Text(
-                "Every little moment. Every treasured memory.\nA universe that belongs to us.",
-                color = Color(0xFFE5C1CB), fontSize = 14.sp, lineHeight = 23.sp,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center
-            )
-            Spacer(Modifier.height(48.dp))
-            Button(
-                onClick = onEnter,
-                modifier = Modifier.fillMaxWidth().height(58.dp).graphicsLayer { alpha = 0.94f + (glow - 0.72f) * 0.2f },
-                shape = RoundedCornerShape(18.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE6B9C7), contentColor = Ink),
-                elevation = ButtonDefaults.buttonElevation(defaultElevation = 8.dp, pressedElevation = 2.dp)
-            ) {
-                Text("ENTER MY UNIVERSE  ♡", fontSize = 13.sp, letterSpacing = 1.5.sp, fontWeight = FontWeight.SemiBold)
+    val motion = rememberInfiniteTransition(label = "splash-hearts")
+    val pulse by motion.animateFloat(.78f,1.08f,infiniteRepeatable(tween(1800),RepeatMode.Reverse),label="pulse")
+    val drift by motion.animateFloat(-14f,14f,infiniteRepeatable(tween(3200),RepeatMode.Reverse),label="drift")
+    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF090522),Color(0xFF25065B),Color(0xFF7A1B9B),Color(0xFF16062D))))) {
+        Box(Modifier.align(Alignment.TopStart).offset((-70).dp,70.dp).size(230.dp).graphicsLayer { alpha=.20f*pulse }.background(Color(0xFFFF35C8),CircleShape))
+        Box(Modifier.align(Alignment.BottomEnd).offset(75.dp,35.dp).size(250.dp).graphicsLayer { alpha=.18f*pulse }.background(Color(0xFF743BFF),CircleShape))
+        listOf("♡","♥","♡","♥","♡","✦").forEachIndexed { i,h ->
+            Text(h,color=if(i%2==0) Color(0xFFFF55D8) else Color(0xFFFFC65C),fontSize=(20+i%3*7).sp,
+                modifier=Modifier.align(when(i%4){0->Alignment.TopStart;1->Alignment.TopEnd;2->Alignment.CenterStart;else->Alignment.CenterEnd})
+                    .offset(x=(if(i%2==0)28 else -28).dp,y=(i*54).dp).graphicsLayer { translationY=drift*(if(i%2==0)1f else -1f) })
+        }
+        Column(Modifier.fillMaxSize().padding(horizontal=28.dp,vertical=36.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
+            Text("♡",color=Color(0xFFFF55D8),fontSize=82.sp,modifier=Modifier.graphicsLayer { scaleX=pulse;scaleY=pulse })
+            Text("My Little",color=Color.White,fontSize=42.sp,fontWeight=FontWeight.Light)
+            Text("Universe",color=Color(0xFFFFC34D),fontSize=49.sp,fontWeight=FontWeight.Bold)
+            Spacer(Modifier.height(8.dp))
+            Text("Memories  •  Forever",color=Color(0xFFFFDDF5),fontSize=15.sp,letterSpacing=1.5.sp)
+            Spacer(Modifier.height(34.dp))
+            Text("☾",color=Color(0xFFFFD9A0),fontSize=96.sp,modifier=Modifier.graphicsLayer { translationY=drift })
+            Text("A little world, made of us",color=Color(0xFFF5D7F2),fontSize=15.sp)
+            Spacer(Modifier.height(54.dp))
+            Button(onClick=onEnter,modifier=Modifier.fillMaxWidth().height(58.dp),shape=RoundedCornerShape(30.dp),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFFFFD36A),contentColor=Color(0xFF230B35))) {
+                Text("ENTER MY UNIVERSE  ♡",fontSize=14.sp,letterSpacing=1.2.sp,fontWeight=FontWeight.Bold)
+            }
+            Spacer(Modifier.height(16.dp))
+            Text("YOUR MEMORIES • YOUR LITTLE UNIVERSE",color=Color(0xFFE8B8E8),fontSize=9.sp,letterSpacing=1.6.sp)
+        }
+    }
+}
+
+@Composable
+private fun GoogleAuthScreen(busy:Boolean,status:String,onSignIn:()->Unit) {
+    val motion=rememberInfiniteTransition(label="auth-hearts")
+    val pulse by motion.animateFloat(.92f,1.06f,infiniteRepeatable(tween(2100),RepeatMode.Reverse),label="auth-pulse")
+    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF090522),Color(0xFF26065B),Color(0xFF4B087A),Color(0xFF10051F))))) {
+        Box(Modifier.align(Alignment.TopEnd).offset(70.dp,(-55).dp).size(230.dp).graphicsLayer { alpha=.18f*pulse }.background(Color(0xFFFF42D2),CircleShape))
+        Box(Modifier.align(Alignment.BottomStart).offset((-80).dp,60.dp).size(250.dp).graphicsLayer { alpha=.16f*pulse }.background(Color(0xFF8C45FF),CircleShape))
+        listOf("♡","♥","✦","♡","♥").forEachIndexed { i,h ->
+            Text(h,color=if(i%2==0)Color(0xFFFF56D9) else Color(0xFFFFC65C),fontSize=24.sp,
+                modifier=Modifier.align(if(i%2==0)Alignment.TopStart else Alignment.CenterEnd).offset(x=(20+i*13).dp,y=(90+i*105).dp).graphicsLayer { translationY=pulse*7f })
+        }
+        Column(Modifier.fillMaxSize().padding(horizontal=24.dp,vertical=30.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
+            Text("♡",color=Color(0xFFFF62DC),fontSize=65.sp)
+            Text("My Little",color=Color.White,fontSize=36.sp,fontWeight=FontWeight.Light)
+            Text("Universe",color=Color(0xFFFFC34D),fontSize=43.sp,fontWeight=FontWeight.Bold)
+            Text("Memories  •  Forever",color=Color(0xFFFFDDF5),fontSize=13.sp,letterSpacing=1.3.sp)
+            Spacer(Modifier.height(38.dp))
+            Surface(color=Color(0xFF19083F).copy(alpha=.88f),shape=RoundedCornerShape(28.dp),border=androidx.compose.foundation.BorderStroke(1.5.dp,Color(0xFFE44BFF)),modifier=Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(horizontal=22.dp,vertical=28.dp),horizontalAlignment=Alignment.CenterHorizontally) {
+                    Text("Welcome Back!",color=Color.White,fontSize=32.sp,fontWeight=FontWeight.Light)
+                    Spacer(Modifier.height(8.dp))
+                    Text("Sign in with your Google Account\nto continue",color=Color(0xFFEAD8F7),fontSize=15.sp,textAlign=androidx.compose.ui.text.style.TextAlign.Center,lineHeight=22.sp)
+                    Spacer(Modifier.height(26.dp))
+                    Button(onClick=onSignIn,enabled=!busy,modifier=Modifier.fillMaxWidth().height(58.dp),shape=RoundedCornerShape(30.dp),colors=ButtonDefaults.buttonColors(containerColor=Color.White,contentColor=Color(0xFF25113C))) {
+                        Text("G",color=Color(0xFF4285F4),fontSize=23.sp,fontWeight=FontWeight.Bold)
+                        Spacer(Modifier.width(12.dp))
+                        Text(if(busy)"Connecting securely…" else "Continue with Google",fontSize=15.sp,fontWeight=FontWeight.SemiBold)
+                    }
+                    Spacer(Modifier.height(24.dp))
+                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceEvenly) {
+                        AuthFeature("♙","Private"); AuthFeature("☁","Drive Sync"); AuthFeature("♡","Forever")
+                    }
+                    if(status.isNotBlank()) { Spacer(Modifier.height(18.dp)); Text(status,color=Color(0xFFFFD7E9),fontSize=12.sp,textAlign=androidx.compose.ui.text.style.TextAlign.Center) }
+                }
             }
             Spacer(Modifier.height(18.dp))
-            Text("A LITTLE WORLD, MADE OF US", color = Color(0xFFB98F9E), fontSize = 9.sp, letterSpacing = 2.2.sp)
+            Text("Your memories stay private and protected.",color=Color(0xFFDAB9E8),fontSize=11.sp)
         }
+    }
+}
+
+@Composable
+private fun AuthFeature(icon:String,label:String) {
+    Column(horizontalAlignment=Alignment.CenterHorizontally) {
+        Text(icon,color=Color(0xFFFFC65C),fontSize=25.sp)
+        Text(label,color=Color(0xFFEAD8F7),fontSize=10.sp)
     }
 }
