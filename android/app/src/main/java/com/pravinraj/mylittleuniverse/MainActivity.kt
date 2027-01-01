@@ -283,7 +283,7 @@ class MainActivity : ComponentActivity() {
         )) {
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF54283E), Plum, Ink)))) {
                 if (token == null && !hasEntered) {
-                    WelcomeScreen(onEnter = { hasEntered = true })
+                    ReferenceWelcomeScreen(onEnter = { hasEntered = true })
                 } else {
                 Column(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
                     Spacer(Modifier.height(12.dp))
