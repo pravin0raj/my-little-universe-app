@@ -1,4 +1,5 @@
 name: Build My Little Universe APK
+# Android release build includes premium audio artwork and playback controls.
 
 on:
   workflow_dispatch:
