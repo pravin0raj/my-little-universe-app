@@ -114,12 +114,17 @@ class MainActivity : ComponentActivity() {
         var pickedFile by remember { mutableStateOf<Uri?>(null) }
         var pickedName by remember { mutableStateOf("") }
         var activeMemory by remember { mutableStateOf<MemoryItem?>(null) }
+        var showExitDialog by remember { mutableStateOf(false) }
 
-        BackHandler(enabled = editorOpen || activeMemory != null || screen != "home") {
+        // Always consume the system Back action so Android never closes the
+        // Activity while the user is inside the app. Pop the most local UI first.
+        BackHandler(enabled = true) {
             when {
                 editorOpen -> editorOpen = false
                 activeMemory != null -> activeMemory = null
                 screen != "home" -> { screen = "home"; selected = null }
+                showExitDialog -> showExitDialog = false
+                else -> showExitDialog = true
             }
         }
 
@@ -385,6 +390,22 @@ class MainActivity : ComponentActivity() {
                     if (token != null) Text(status, color = Color(0xFFB98F9E), fontSize = 10.sp, modifier = Modifier.padding(bottom=8.dp))
                 }
             }
+
+            if (showExitDialog) AlertDialog(
+                onDismissRequest = { showExitDialog = false },
+                title = { Text("Exit My Little Universe?") },
+                text = { Text("Do you want to close the app?") },
+                confirmButton = {
+                    TextButton(onClick = { showExitDialog = false; finish() }) {
+                        Text("Exit", color = Gold)
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showExitDialog = false }) {
+                        Text("Stay", color = Gold)
+                    }
+                }
+            )
 
             if (editorOpen) AlertDialog(
                 onDismissRequest = { editorOpen = false },
