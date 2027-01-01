@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.Image
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
@@ -580,33 +581,104 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                 }
-                isVideo -> {
-                    Box(
-                        Modifier.fillMaxWidth().aspectRatio(16f / 9f)
-                            .background(Color(0xFF08090D), RoundedCornerShape(14.dp))
-                            .border(1.dp, Gold.copy(alpha=.9f), RoundedCornerShape(14.dp))
-                    ) {
-                        AndroidView(factory = { context ->
-                            VideoView(context).apply {
-                                val controller = MediaController(context)
-                                controller.setAnchorView(this)
-                                setMediaController(controller)
-                                setVideoPath(file.absolutePath)
-                                setOnPreparedListener { player ->
-                                    player.isLooping = false
-                                    controller.show(5000)
-                                }
-                            }
-                        }, modifier = Modifier.fillMaxSize().padding(3.dp))
-                        Box(
-                            Modifier.align(Alignment.TopStart).padding(9.dp)
-                                .background(Color(0xCC08090D), RoundedCornerShape(20.dp))
-                                .padding(horizontal=9.dp, vertical=4.dp)
-                        ) { Text("VIDEO", color=Color(0xFFFFD88A), fontSize=9.sp, letterSpacing=1.sp) }
-                    }
-                }
+                isVideo -> VideoPreviewPlayer(file)
                 isAudio -> AudioPreview(file, item.filename ?: item.title)
                 else -> Text("Preview isn't supported for this file type. Use Open attachment.", color=Color(0xFFE0B5BD), fontSize=10.sp)
+            }
+        }
+    }
+
+    @Composable
+    private fun VideoPreviewPlayer(file: File) {
+        var fullScreen by remember(file.absolutePath) { mutableStateOf(false) }
+        var videoView by remember(file.absolutePath) { mutableStateOf<VideoView?>(null) }
+        var prepared by remember(file.absolutePath) { mutableStateOf(false) }
+        var playing by remember(file.absolutePath) { mutableStateOf(false) }
+        var duration by remember(file.absolutePath) { mutableIntStateOf(0) }
+        var position by remember(file.absolutePath) { mutableIntStateOf(0) }
+        val neon = Color(0xFFE45BFF)
+        val gold = Color(0xFFFFC83D)
+
+        DisposableEffect(file.absolutePath) {
+            onDispose { try { videoView?.stopPlayback() } catch (_: Exception) {} }
+        }
+        LaunchedEffect(prepared, playing, fullScreen) {
+            while (prepared && playing) {
+                try { position = videoView?.currentPosition ?: position } catch (_: Exception) {}
+                delay(300)
+            }
+        }
+        fun clock(ms: Int): String {
+            val sec = (ms / 1000).coerceAtLeast(0)
+            return "%02d:%02d".format(sec / 60, sec % 60)
+        }
+        @Composable
+        fun PlayerSurface(expanded: Boolean) {
+            Box(
+                Modifier.fillMaxWidth().then(if (expanded) Modifier.fillMaxHeight() else Modifier.aspectRatio(16f / 9f))
+                    .background(Color(0xFF09070D), RoundedCornerShape(if (expanded) 0.dp else 16.dp))
+                    .border(if (expanded) 0.dp else 1.5.dp, Brush.linearGradient(listOf(neon, gold, neon)), RoundedCornerShape(if (expanded) 0.dp else 16.dp))
+                    .padding(if (expanded) 0.dp else 3.dp)
+            ) {
+                AndroidView(
+                    factory = { context ->
+                        VideoView(context).apply {
+                            setVideoPath(file.absolutePath)
+                            setOnPreparedListener { mp ->
+                                mp.isLooping = false
+                                duration = mp.duration.coerceAtLeast(0)
+                                prepared = true
+                            }
+                            setOnCompletionListener { playing = false; position = duration }
+                            videoView = this
+                        }
+                    },
+                    modifier = Modifier.fillMaxSize()
+                )
+                if (prepared) {
+                    Column(
+                        Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                            .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xE6000000))))
+                            .padding(horizontal=10.dp, vertical=8.dp),
+                        verticalArrangement=Arrangement.spacedBy(2.dp)
+                    ) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically, horizontalArrangement=Arrangement.Center) {
+                            TextButton(onClick={
+                                try { val p=(videoView?.currentPosition ?: position)-10000; videoView?.seekTo(p.coerceAtLeast(0)); position=p.coerceAtLeast(0) } catch (_:Exception) {}
+                            }) { Text("↶ 10", color=Color.White, fontSize=12.sp) }
+                            Button(
+                                onClick={ try { val v=videoView; if (v!=null) { if (v.isPlaying) { v.pause(); playing=false } else { v.start(); playing=true } } } catch (_:Exception) {} },
+                                shape=CircleShape, contentPadding=PaddingValues(0.dp), modifier=Modifier.size(42.dp),
+                                colors=ButtonDefaults.buttonColors(containerColor=neon)
+                            ) { Text(if (playing) "Ⅱ" else "▶", color=Color.White, fontSize=17.sp) }
+                            TextButton(onClick={
+                                try { val p=((videoView?.currentPosition ?: position)+10000).coerceAtMost(duration); videoView?.seekTo(p); position=p } catch (_:Exception) {}
+                            }) { Text("10 ↷", color=Color.White, fontSize=12.sp) }
+                        }
+                        Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically) {
+                            Text(clock(position), color=Color.White, fontSize=10.sp)
+                            Slider(
+                                value=position.toFloat().coerceIn(0f,duration.coerceAtLeast(1).toFloat()),
+                                onValueChange={ position=it.toInt(); try { videoView?.seekTo(position) } catch (_:Exception) {} },
+                                valueRange=0f..duration.coerceAtLeast(1).toFloat(),
+                                modifier=Modifier.weight(1f).height(28.dp),
+                                colors=SliderDefaults.colors(thumbColor=gold, activeTrackColor=neon, inactiveTrackColor=Color(0xFF79647A))
+                            )
+                            Text(clock(duration), color=Color.White, fontSize=10.sp)
+                            TextButton(onClick={ fullScreen = !expanded }) { Text(if (expanded) "✕" else "⛶", color=gold, fontSize=20.sp) }
+                        }
+                    }
+                } else {
+                    CircularProgressIndicator(color=neon, modifier=Modifier.align(Alignment.Center).size(28.dp))
+                }
+            }
+        }
+        PlayerSurface(false)
+        if (fullScreen) {
+            Dialog(onDismissRequest={ fullScreen=false }, properties=androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth=false)) {
+                Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment=Alignment.Center) {
+                    PlayerSurface(true)
+                }
             }
         }
     }
