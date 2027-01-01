@@ -1,0 +1,788 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Little Universe</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#301322"><link rel="icon" type="image/png" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#54283e,#190d17 65%);background-attachment:fixed;color:#f7dcca;font-family:Georgia,serif;min-height:100vh}button,input,select,textarea{font:inherit}button{cursor:pointer}button:focus-visible{outline:2px solid white}main{max-width:960px;margin:auto;padding:24px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #b88c7055;padding-bottom:18px}h1,h2,h3{font-weight:normal}h1{font-size:clamp(38px,7vw,72px);margin:16px 0}p{line-height:1.6}.eyebrow{font:10px Arial;letter-spacing:3px;text-transform:uppercase;color:#d5a88e}.gold{background:linear-gradient(110deg,#b17d65,#f0c6a5,#bd866b);color:#351a22;border:0;border-radius:8px;padding:14px 24px;font:600 13px Arial}.gold[disabled]{opacity:.6;cursor:not-allowed}.plain{background:transparent;border:1px solid #b88c7088;color:#f0c6a5;border-radius:8px;padding:10px 16px}.hero{text-align:center;border:1px solid #b88c7055;background:radial-gradient(ellipse at top,#713c50,#301322);border-radius:20px;padding:40px 16px;margin:25px 0}.heart{font-size:64px;color:#edb99a;text-shadow:0 0 35px #ec98ac;animation:pulse 4s infinite}@keyframes pulse{50%{transform:scale(1.1)}}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}.tile,.memory{background:linear-gradient(145deg,#3c2331,#24131e);border:1px solid #b88c7055;border-radius:14px;color:#f7dcca;padding:18px;min-width:0;overflow:hidden}.tile{min-height:125px;text-align:center}.tile span{display:block;font-size:32px;color:#edb99a;margin-bottom:10px}.tile small,small{display:block;color:#d0a8ad;font:12px Arial;margin-top:8px}.tile:hover{border-color:#efc2a4}.center{text-align:center}.muted{color:#caa3ad;font-size:13px}.toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}img,video{width:100%;max-height:340px;object-fit:contain;border-radius:8px}img.zoomable{cursor:zoom-in}audio{width:100%}iframe.doc-preview{width:100%;height:340px;border:1px solid #b88c7055;border-radius:8px;background:#fff}pre.txt-preview{background:#180c15;border:1px solid #b88c7044;border-radius:8px;padding:12px;max-height:260px;overflow:auto;font:13px/1.5 monospace;white-space:pre-wrap;color:#f7dcca}.mem-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.mem-actions a{text-decoration:none;font-size:12px;padding:7px 12px}.memory p{overflow-wrap:anywhere;white-space:pre-wrap}.memory h3{overflow-wrap:anywhere}.memory a{color:#f0c6a5}dialog{background:#301b29;color:#f7dcca;border:1px solid #b88c70;border-radius:18px;width:min(92vw,480px);padding:24px}dialog::backdrop{background:#100911cc}#lightbox{width:min(95vw,900px);padding:16px;text-align:center}#lightbox img,#lightbox video{max-height:78vh;width:auto;max-width:100%}#lightbox iframe{width:100%;height:78vh;border:0;border-radius:8px;background:#fff}label{display:block;margin:14px 0}input,textarea,select{width:100%;background:#1e101b;color:#f7dcca;border:1px solid #a5786855;border-radius:8px;padding:12px;margin-top:6px}textarea{min-height:90px}.notice{border:1px solid #b88c7055;border-radius:9px;padding:12px;color:#d9b9b8;font:12px/1.5 Arial}#welcome{min-height:90vh;display:grid;place-content:center;text-align:center;padding:22px}[hidden]{display:none!important}footer{text-align:center;margin:36px 0;color:#caa3ad;font-style:italic}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+#welcome{position:relative;isolation:isolate;overflow:hidden;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:38px 20px;background:radial-gradient(ellipse at 50% 24%,#71364c80,transparent 45%),radial-gradient(ellipse at 10% 90%,#48223a80,transparent 45%),#190e18}
+#welcome:before{content:'';position:absolute;inset:14px;border:1px solid #d6a58a35;border-radius:24px;pointer-events:none;z-index:1}#welcome:after{content:'';position:absolute;inset:20px;border:1px solid #d6a58a16;border-radius:20px;pointer-events:none}.welcome-content{position:relative;z-index:2;width:min(100%,440px);display:flex;flex-direction:column;align-items:center}.welcome-content .eyebrow{font-size:10px;letter-spacing:4px}.orbit{width:170px;height:170px;margin:30px auto 12px;position:relative;display:grid;place-items:center;border:1px solid #d7aa8677;border-radius:50%;background:radial-gradient(circle,#ee8caa33,transparent 68%);box-shadow:0 0 70px #da749533,inset 0 0 35px #c5788b22}.orbit:before,.orbit:after{content:'';position:absolute;inset:7px -15px;border:1px solid #e1b08a66;border-radius:50%;transform:rotate(-38deg)}.orbit:after{inset:-10px 25px;transform:rotate(42deg);border-color:#e1b08a44}.orbit .heart{font-size:78px;line-height:1}.orbit-star{position:absolute;top:8px;right:20px;font-size:26px;color:#ffe0b3;text-shadow:0 0 12px #ffcc8f;animation:twinkle 3s infinite}.welcome-content h1{font-size:clamp(49px,8vw,78px);line-height:.99;letter-spacing:-2px;margin:20px 0;color:#ffe8d8;text-shadow:0 5px 30px #eba7a622}.welcome-content h1 em{font-weight:normal}.ornament{color:#d7a88b;letter-spacing:10px;margin-top:9px}.welcome-content .love-line{font-size:clamp(17px,3vw,21px);font-style:italic;color:#d7b0b6;line-height:1.65;margin:9px 0 24px}.welcome-content .gold{width:min(100%,390px);padding:21px 18px;letter-spacing:2px;border-radius:11px;box-shadow:0 10px 35px #ce997139;transition:transform .2s,box-shadow .2s}.welcome-content .gold:hover{transform:translateY(-3px);box-shadow:0 10px 40px #eab39b65}.welcome-content .muted{font:11px Arial;letter-spacing:1.7px;margin:18px 0}.welcome-end{margin-top:28px}.sky{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}.sky-star{position:absolute;color:#ffe0b9;text-shadow:0 0 9px #ffd2a8;animation:twinkle 4s ease-in-out infinite}.floating-love{position:absolute;bottom:-65px;color:#ee91b2;text-shadow:0 0 15px #ef719a88;animation:rise var(--duration) linear infinite;animation-delay:var(--delay);opacity:0}@keyframes twinkle{50%{opacity:.15;transform:scale(.7)}}@keyframes rise{0%{transform:translate(0,0) rotate(-15deg);opacity:0}12%{opacity:.52}75%{opacity:.32}100%{transform:translate(var(--drift),-120vh) rotate(23deg);opacity:0}}@media(max-height:750px){.orbit{width:125px;height:125px;margin:18px auto 5px}.orbit .heart{font-size:60px}.welcome-content h1{font-size:clamp(45px,8vw,65px)}.welcome-end{margin-top:12px}}@media(prefers-reduced-motion:reduce){.floating-love{animation:none;opacity:0}}
+
+#main{position:relative;isolation:isolate;min-height:100svh;max-width:1100px;padding:clamp(18px,4vw,42px)}
+#innerSky{position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 12% 18%,#74364b70,transparent 45%),radial-gradient(ellipse at 90% 70%,#71304d65,transparent 48%),radial-gradient(ellipse at 50% 35%,#401d3b,#160b17 78%);}
+#innerSky .floating-love{color:#f3a0bc;text-shadow:0 0 20px #ff83b5aa}
+#main header{background:#281521b8;backdrop-filter:blur(12px);border:1px solid #d3a18455;border-radius:16px;padding:16px 20px;color:#f3c8ae;box-shadow:0 8px 30px #10081244}
+#main .hero{position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 50% 32%,#a34c6855,transparent 53%),linear-gradient(135deg,#4c233bc9,#24101fdf);border:1px solid #d3a18488;box-shadow:0 15px 60px #10081066,inset 0 0 65px #b45d7420;padding:35px 16px 40px}
+#main .hero:before{content:'';position:absolute;inset:9px;border:1px solid #e1b08a33;border-radius:13px;pointer-events:none;z-index:-1}
+#main .hero .orbit{width:112px;height:112px;margin:23px auto 12px}#main .hero .heart{font-size:57px}#main .hero .orbit-star{font-size:18px;right:10px}
+#main .hero h1{font-size:clamp(38px,6vw,65px);color:#ffe6d4;text-shadow:0 0 30px #e398a233;line-height:1.1}
+#main .hero p{color:#e0b5bd;font-style:italic;font-size:clamp(16px,2.4vw,20px);margin:12px 0}
+#main .tile,#main .memory{background:linear-gradient(145deg,#63354d8c,#291727e8);backdrop-filter:blur(14px);border-color:#d4a48555;box-shadow:0 8px 26px #13091455,inset 0 1px #f9d5be11;transition:transform .25s,border-color .25s,box-shadow .25s}
+#main .tile{min-height:145px;position:relative}#main .tile:hover,#main .tile:focus-visible{transform:translateY(-4px);border-color:#eac1a7;box-shadow:0 8px 35px #d47e9d30}#main .tile span{text-shadow:0 0 18px #e6a1a377}#main .gold{box-shadow:0 4px 24px #e4aa8233;transition:box-shadow .2s}#main .gold:hover{box-shadow:0 4px 28px #e4aa8277}#main .notice{background:#291624cf}#main footer{color:#e0b5bd;text-shadow:0 0 18px #d5789c66}#main .toolbar h2{color:#f6d5be}#main .grid{gap:16px}
+@media(max-width:480px){#main .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#main .tile{padding:12px 7px;min-height:140px}#main #collection{grid-template-columns:1fr}#main header{padding:12px}#main .toolbar{gap:8px}}
+@media(prefers-reduced-motion:reduce){#main .tile,#main .gold{transition:none}}
+#googleSignin{margin:16px auto 0;display:flex;justify-content:center;min-height:44px}#signinStatus{max-width:440px;margin:12px auto;color:#f4d4c5;font:12px/1.5 Arial,sans-serif}#accountInfo{font:12px Arial,sans-serif;color:#f1c9b4}#enter[disabled]{opacity:.55;cursor:not-allowed}
+.welcome-content h1,.welcome-content h1 em{font-family:Georgia,"Times New Roman",serif!important;font-weight:400!important}
+.welcome-content h1 em{font-style:italic!important}
+
+/* Romantic Melodies gallery */
+.music-card{position:relative;overflow:hidden;padding:16px;border:1px solid #d9a7a477;border-radius:16px;background:linear-gradient(145deg,#43243c,#211321 72%);box-shadow:0 12px 32px #0b071044}.music-art{min-height:155px;border-radius:12px;display:grid;place-items:center;position:relative;overflow:hidden;margin-bottom:14px;background:radial-gradient(circle at 50% 35%,#eaa6b855,transparent 45%),linear-gradient(135deg,#6e3657,#2b1838 65%,#171020);border:1px solid #f0c5aa55}.music-art:before,.music-art:after{content:'✦';position:absolute;color:#ffe2c6;text-shadow:0 0 14px #f4c2a7;font-size:20px}.music-art:before{top:16px;left:20px}.music-art:after{right:22px;bottom:15px;font-size:14px}.music-vinyl{width:104px;height:104px;border-radius:50%;display:grid;place-items:center;background:repeating-radial-gradient(circle,#241523 0 3px,#3d2940 4px 5px);border:1px solid #d9b3a477;box-shadow:0 0 28px #e8a6bb55}.music-vinyl span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#f2c5a2,#bd718f);color:#35182a;font-size:18px}.music-kicker{font:10px Arial;letter-spacing:3px;text-transform:uppercase;color:#e8bca7;margin-bottom:5px}.music-card h3{margin:6px 0 4px;color:#ffe4d4;font-size:21px}.music-card audio{display:block;width:100%;margin-top:13px;accent-color:#d99bb0}.music-wave{height:28px;display:flex;align-items:center;justify-content:center;gap:3px;margin:8px 0 3px}.music-wave i{display:block;width:3px;border-radius:5px;background:linear-gradient(#f1c6a7,#d77ea2);opacity:.85}.music-card .music-date{font:11px Arial;color:#d4aab5}.video-loading{min-height:150px;display:grid;place-items:center;text-align:center;border:1px solid #d5a18455;border-radius:12px;background:radial-gradient(circle at 50% 40%,#a34d6b44,transparent 60%),#211321;padding:18px}.video-loading .video-symbol{font-size:38px;color:#f1c3a5;text-shadow:0 0 20px #e58cab}.video-loading small{color:#dfb6c1}@media(max-width:480px){.music-art{min-height:130px}.music-vinyl{width:88px;height:88px}}
+
+/* Melodies: one clean title and a bespoke player */
+#collection.music-collection{grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));align-items:start;gap:18px}
+.music-card{min-width:0;padding:15px 16px 17px}
+.music-card .music-art{height:190px;min-height:190px;margin-bottom:15px}
+.music-card .music-heading{font-size:22px;line-height:1.25;overflow-wrap:anywhere;word-break:normal;margin:7px 0 5px}
+.music-card .music-date{margin-bottom:10px}
+.music-player{margin-top:12px;padding:12px;border:1px solid #d9a7a455;border-radius:13px;background:#160d19a8}
+.music-player-top{display:flex;align-items:center;gap:10px}
+.music-play{width:42px;height:42px;flex:0 0 42px;border:0;border-radius:50%;background:linear-gradient(135deg,#f4d0b4,#d98aa8);color:#32182a;font-size:17px;box-shadow:0 0 18px #e99bb744}
+.music-track{flex:1;min-width:0}
+.music-track input[type=range]{width:100%;height:5px;padding:0;margin:0;accent-color:#e7adbd;cursor:pointer}
+.music-time{display:flex;justify-content:space-between;color:#d9b6c1;font:10px Arial;margin-top:5px}
+.music-player-bottom{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:10px;color:#e8c5b9;font:11px Arial}
+.music-player-bottom input{width:78px;margin:0;padding:0;height:4px;accent-color:#e7adbd}
+.music-player button:focus-visible,.music-player input:focus-visible{outline:2px solid #ffe1c9;outline-offset:3px}
+@media(max-width:600px){#collection.music-collection{grid-template-columns:1fr}.music-card .music-art{height:165px;min-height:165px}}
+
+/* Per-song cover artwork generated deterministically from each title */
+.music-art{height:190px;min-height:190px;isolation:isolate;background:var(--cover-bg,linear-gradient(135deg,#70405f,#24172f));}
+.music-art:before,.music-art:after{content:none}
+.music-cover-glow{position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 50% 42%,var(--cover-glow,#f5c2bd66),transparent 54%)}
+.music-cover-orbit{position:absolute;width:142px;height:142px;border:1px solid #ffe0d088;border-radius:50%;box-shadow:0 0 32px var(--cover-glow,#e8a6bb55),inset 0 0 25px #fff1;display:grid;place-items:center}
+.music-cover-orbit:before,.music-cover-orbit:after{content:'';position:absolute;inset:12px -9px;border:1px solid #ffe0d055;border-radius:50%;transform:rotate(38deg)}
+.music-cover-orbit:after{inset:-8px 20px;transform:rotate(-42deg)}
+.music-cover-symbol{font-size:56px;color:#ffe5d6;text-shadow:0 0 24px var(--cover-glow,#e8a6bb);filter:drop-shadow(0 5px 12px #140b1a88)}
+.music-cover-title{position:absolute;left:15px;right:15px;bottom:13px;text-align:center;font:11px/1.3 Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#ffe9dc;text-shadow:0 2px 9px #160b1c;overflow-wrap:anywhere}
+.music-cover-spark{position:absolute;color:#ffe6c9;text-shadow:0 0 12px #ffe1bd;font-size:19px}
+.music-cover-spark.one{left:23px;top:19px}.music-cover-spark.two{right:24px;bottom:43px;font-size:14px}
+
+/* Illustrated romantic song artwork (not commercial album covers) */
+.music-art{height:190px;min-height:190px;position:relative;display:block;padding:0;overflow:hidden;border-radius:14px;background:#2a1830}
+.music-art .song-illustration{display:block;width:100%;height:100%;object-fit:cover}
+.music-art .music-cover-title{position:absolute;left:14px;right:14px;bottom:12px;text-align:center;font:10px/1.3 Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#fff0df;text-shadow:0 2px 10px #160b1c;overflow-wrap:anywhere}
+
+/* Royal Romance photography slideshow */
+#collection.photo-slideshow{display:block;max-width:100%;margin:18px auto 34px}
+.photo-stage{position:relative;overflow:hidden;border:1px solid #e8b98d;border-radius:18px;padding:8px;background:linear-gradient(135deg,#f0c69c,#7d3b4d 45%,#321426);box-shadow:0 14px 50px #09050b99,0 0 28px #e99ab533}
+.photo-stage-inner{position:relative;min-height:clamp(240px,54vw,590px);height:clamp(240px,54vw,590px);display:grid;place-items:center;overflow:hidden;border-radius:12px;background:radial-gradient(ellipse at center,#643348,#160d18)}
+.photo-stage-inner img{width:100%;height:100%;max-height:none;object-fit:contain;border-radius:0;transition:opacity .45s ease}
+.photo-stage-inner img.photo-fade{opacity:.2}
+.photo-count{position:absolute;right:18px;top:18px;padding:9px 15px;border:1px solid #e8b98d66;border-radius:30px;background:#28131dcc;color:#ffe7d6;font:13px Arial;backdrop-filter:blur(8px)}
+.photo-caption{position:absolute;left:16px;bottom:16px;max-width:calc(100% - 32px);padding:10px 16px;border:1px solid #e8b98d66;border-radius:30px;background:#180d16d9;color:#ffe7d6;font-size:14px;backdrop-filter:blur(8px);overflow-wrap:anywhere}
+.photo-caption small{display:inline;color:#e9c0b6;margin:0 0 0 9px}
+.photo-arrow{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border:1px solid #f1c9a8aa;border-radius:50%;background:#210f1bbd;color:#ffe8d7;font-size:26px;display:grid;place-items:center;backdrop-filter:blur(8px)}
+.photo-arrow:hover,.photo-control:hover{background:#8b435c;color:#fff}
+.photo-prev{left:16px}.photo-next{right:16px}
+.photo-controls{display:flex;align-items:center;justify-content:center;gap:14px;padding:13px 0 16px;color:#f3c7b0}
+.photo-control{min-width:44px;height:42px;border:1px solid #d9a78688;border-radius:24px;background:#2a1423;color:#ffe6d5;padding:0 15px;font:13px Arial}
+.photo-progress{height:3px;flex:1;max-width:240px;background:#754052;border-radius:4px;overflow:hidden}
+.photo-progress span{display:block;height:100%;background:linear-gradient(90deg,#d77d9e,#f4c9a3);transition:width .25s}
+.photo-thumbs{display:flex;gap:12px;overflow-x:auto;padding:4px 3px 14px;scroll-snap-type:x mandatory}
+.photo-thumb{position:relative;flex:0 0 clamp(88px,12vw,145px);height:88px;padding:3px;border:1px solid #c9947c88;border-radius:12px;background:#281522;overflow:hidden;scroll-snap-align:center}
+.photo-thumb img{width:100%;height:100%;max-height:none;object-fit:cover;border-radius:8px}
+.photo-thumb.active{border:2px solid #ffb9d0;box-shadow:0 0 18px #f17fa8aa}
+.photo-thumb.active:after{content:'♡';position:absolute;right:7px;top:3px;color:#fff;background:#a33c60;border-radius:50%;width:22px;height:22px;display:grid;place-items:center}
+.photo-empty{padding:26px;text-align:center;border:1px solid #d5a18455;border-radius:16px;background:#291624cf;color:#e8c5b9}
+@media(max-width:600px){.photo-stage{padding:5px;border-radius:13px}.photo-stage-inner{height:58vw;min-height:230px;max-height:420px}.photo-arrow{width:38px;height:38px;font-size:21px}.photo-prev{left:9px}.photo-next{right:9px}.photo-count{right:10px;top:10px;padding:7px 10px;font-size:11px}.photo-caption{left:9px;bottom:9px;padding:8px 11px;font-size:12px}.photo-thumb{flex-basis:92px;height:72px}.photo-controls{gap:8px}.photo-progress{max-width:90px}}
+@media(prefers-reduced-motion:reduce){.photo-stage-inner img{transition:none}}
+
+
+/* Match slideshow frame to each photo's natural orientation and ratio */
+.photo-stage-inner{height:auto!important;min-height:0!important;max-height:70vh;width:100%;aspect-ratio:var(--photo-ratio,16/9);margin:0 auto;transition:width .25s ease,aspect-ratio .25s ease;background:radial-gradient(ellipse at center,#643348,#241321)}
+.photo-stage-inner img{display:block;width:100%;height:100%;max-height:70vh;object-fit:contain;background:transparent}
+@media(max-width:600px){.photo-stage-inner{max-height:68vh}.photo-stage-inner img{max-height:68vh}}
+</style><script src="https://accounts.google.com/gsi/client" async defer></script></head><body><section id="welcome"><div class="sky" id="welcomeSky" aria-hidden="true"></div><div class="welcome-content"><div class="eyebrow">An exclusive collection of us</div><div class="orbit"><div class="heart">♡</div><span class="orbit-star" aria-hidden="true">✦</span></div><h1>My Little<br><em>Universe</em></h1><div class="ornament" aria-hidden="true">— ✦ —</div><p class="love-line">Among a billion stars,<br>you will always be my favourite.</p><button class="gold" id="enter" disabled>ENTER MY UNIVERSE ♡</button><div id="googleSignin"></div><p id="signinStatus" role="status">Sign in with your approved Google account to enter our universe.</p><p class="muted">♧ &nbsp; PRIVATE SIGN-IN · ENCRYPTED DRIVE STORAGE</p><div class="eyebrow welcome-end">Just you. Just me. Always.</div></div></section><main id="main" hidden><div class="sky" id="innerSky" aria-hidden="true"></div><header><span>✧ My Little Universe</span><span id="accountInfo"></span><button class="plain" id="exit">Sign out</button></header><p class="notice" id="storageNotice">🔒 PRIVATE GOOGLE DRIVE STORAGE: Checking storage connection…</p><section id="home"><div class="hero"><div class="eyebrow">Chapter one · Infinity</div><div class="orbit"><div class="heart">♡</div><span class="orbit-star" aria-hidden="true">✦</span></div><h1>Memories with <em>YOU</em> ♡</h1><p>Irulil iruntha en vaanathil, oliyaai vantha ore natchathiram nee.</p><div class="ornament" aria-hidden="true">— ♡ —</div><p style="font-size:13px">Every little memory is a star in our sky.</p></div><div class="toolbar"><h2>Our Treasures</h2><button class="gold" id="add">＋ Add a Memory</button><button class="plain" id="connectDrive" hidden>♡ Connect Google Drive</button><button class="plain" id="checkDrive" hidden>♡ Check Drive Status</button></div><div class="grid" id="tiles"></div></section><section id="album" hidden><div class="toolbar"><button class="plain" id="back">← Our Universe</button><button class="gold" id="addAlbum">＋ Add a Memory</button></div><h1 id="albumTitle"></h1><div id="collection" class="grid"></div></section><footer>“If memories were stars, ours would light up the entire universe.”</footer></main><dialog id="modal"><form id="form"><div class="toolbar"><h2 id="modalTitle">Add a memory</h2><button type="button" id="cancel" class="plain">Close</button></div><label id="catLabel">Collection<select id="category"></select></label><label>Memory title<input id="title" required maxlength="120"></label><label>Date<input id="date" type="date" required></label><label>Your message<textarea id="note" maxlength="4000"></textarea></label><label id="fileLabel">Choose a file (max 95 MB)<input type="file" id="file"></label><p class="muted" id="fileHint">Letters and special days can be saved without a file.</p><button class="gold" id="saveBtn" type="submit">Save to Google Drive</button></form></dialog><dialog id="lightbox"><div class="toolbar" style="margin-bottom:12px"><strong id="lbTitle"></strong><button type="button" id="lbClose" class="plain">Close ✕</button></div><div id="lbBody"></div></dialog><script>
+const sky=document.getElementById('welcomeSky');for(let i=0;i<65;i++){const e=document.createElement('span');e.className='sky-star';e.textContent=i%9===0?'✦':'·';e.style.cssText=`left:${(i*37+11)%99}%;top:${(i*19+7)%99}%;font-size:${i%9===0?14:9}px;animation-delay:${-i*.37}s`;sky.append(e)}for(let i=0;i<24;i++){const e=document.createElement('span');e.className='floating-love';e.textContent=i%3===0?'♥':'♡';e.style.cssText=`left:${(i*37+4)%98}%;font-size:${14+(i*7)%27}px;--duration:${12+i%9}s;--delay:${-i*1.37}s;--drift:${i%2?65:-65}px`;sky.append(e)}
+const innerSky=document.getElementById('innerSky');for(const node of sky.children){innerSky.append(node.cloneNode(true))}
+
+const WORKER_API='https://my-little-universe-api.pravin15raj.workers.dev';
+const GOOGLE_CLIENT_ID='370203148021-94s91vqebufugn3tvioffls85v4f2es6.apps.googleusercontent.com';
+
+const $=id=>document.getElementById(id);
+const cats=[
+  ['photos','▧','Our Photographs','Moments frozen in time'],
+  ['songs','♫','Our Melodies','Songs that remind me of you'],
+  ['videos','▷','Little Films','Memories in motion'],
+  ['voice','♩','Your Voice','My favourite sound'],
+  ['letters','♡','Love Letters','Words I keep forever'],
+  ['files','▤','Secret Treasures','Our precious files'],
+  ['timeline','◷','Our Journey','Every beautiful chapter'],
+  ['days','✧','Special Days','Dates written in my heart']
+];
+
+let memories=[];
+let current=null;
+let editingMemory=null;
+let signedInProfile=null;
+let googleIdToken=null;
+const blobCache=new Map();
+const inflightBlobs=new Map();
+
+function el(tag,txt,cls){
+  const e=document.createElement(tag);
+  if(txt)e.textContent=txt;
+  if(cls)e.className=cls;
+  return e;
+}
+
+function openLightbox(title,node){
+  $('lbTitle').textContent=title;
+  $('lbBody').replaceChildren(node);
+  $('lightbox').showModal();
+}
+function closeLightbox(){
+  $('lbBody').querySelectorAll('video,audio').forEach(m=>m.pause());
+  $('lbBody').replaceChildren();
+  $('lightbox').close();
+}
+$('lbClose').onclick=closeLightbox;
+$('lightbox').onclick=e=>{if(e.target===$('lightbox'))closeLightbox();};
+
+function requestNativeFullscreen(el){
+  if(el.requestFullscreen)el.requestFullscreen();
+  else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen();
+  else if(el.webkitEnterFullscreen)el.webkitEnterFullscreen();
+}
+
+function renderTiles(){
+  $('tiles').replaceChildren();
+  cats.forEach(([id,icon,name,desc])=>{
+    const b=el('button',null,'tile');
+    b.append(
+      el('span',icon),
+      el('div',name),
+      el('small',desc),
+      el('small',`${memories.filter(m=>id==='timeline'||m.cat===id).length} memories`)
+    );
+    b.onclick=()=>openAlbum(id);
+    $('tiles').append(b);
+  });
+}
+
+function openAlbum(id){
+  current=id;
+  $('home').hidden=true;
+  $('album').hidden=false;
+  $('albumTitle').textContent=cats.find(c=>c[0]===id)[2];
+  renderAlbum();
+}
+
+function home(){
+  if(typeof stopPhotoSlideshow==='function')stopPhotoSlideshow();
+  current=null;
+  $('home').hidden=false;
+  $('album').hidden=true;
+  renderTiles();
+}
+
+function detectPreviewKind(m,blobType){
+  const name=(m.filename||'').toLowerCase();
+  const mime=(blobType||m.mimeType||'').toLowerCase();
+  if(mime==='text/html'||/\.(html|htm)$/.test(name))return 'html';
+  if(m.cat==='photos'||mime.startsWith('image/')||/\.(jpg|jpeg|png|webp|gif|svg)$/.test(name))return 'image';
+  if(m.cat==='videos'||mime.startsWith('video/')||/\.(mp4|webm|mov|mkv)$/.test(name))return 'video';
+  if(m.cat==='songs'||m.cat==='voice'||mime.startsWith('audio/')||/\.(mp3|wav|m4a|ogg|aac)$/.test(name))return 'audio';
+  if(mime==='application/pdf'||name.endsWith('.pdf'))return 'pdf';
+  if(mime.startsWith('text/')||/\.(txt|md|json|csv)$/.test(name))return 'text';
+  return 'other';
+}
+
+async function fetchPrivateBlob(fileId){
+  if(blobCache.has(fileId))return blobCache.get(fileId);
+  if(inflightBlobs.has(fileId))return inflightBlobs.get(fileId);
+  const p=(async()=>{
+    try{
+      const res=await fetch(`${WORKER_API}/api/file/${encodeURIComponent(fileId)}`,{
+        headers:{Authorization:'Bearer '+googleIdToken}
+      });
+      if(!res.ok)throw new Error('Could not load private file');
+      const blob=await res.blob();
+      const entry={url:URL.createObjectURL(blob),blob};
+      blobCache.set(fileId,entry);
+      return entry;
+    }finally{
+      inflightBlobs.delete(fileId);
+    }
+  })();
+  inflightBlobs.set(fileId,p);
+  return p;
+}
+
+const lazyObserver='IntersectionObserver' in window ? new IntersectionObserver((entries,obs)=>{
+  entries.forEach(ent=>{
+    if(ent.isIntersecting){
+      obs.unobserve(ent.target);
+      ent.target._loadMedia&&ent.target._loadMedia();
+    }
+  });
+},{rootMargin:'300px'}) : null;
+
+function buildMusicArtwork(title){
+  const raw=String(title||'Our Melody');
+  const key=raw.toLowerCase();
+  let scene='letter';
+  if(key.includes('unakana')||key.includes('lines'))scene='sunset';
+  else if(key.includes('purinji')||key.includes('understand'))scene='guitar';
+  else if(key.includes('importance')||key.includes('important'))scene='piano';
+  else if(key.includes('message'))scene='letter';
+  else if(key.includes('fav')||key.includes('headphone'))scene='headphones';
+  const scenes={
+    sunset:{bg1:'#8d5268',bg2:'#30203e',glow:'#f6bd9e',symbol:'♡',art:'<circle cx="160" cy="82" r="39" fill="#f6c59e" opacity=".9"/><path d="M0 145 Q70 110 130 145 T320 140 V220 H0Z" fill="#5a3655"/><path d="M0 170 Q90 145 160 170 T320 164 V220 H0Z" fill="#30213d"/><path d="M135 143 Q145 119 159 132 Q172 113 185 143 L181 171 Q160 188 139 171Z" fill="#21172d"/><path d="M180 143 Q190 119 204 132 Q217 113 230 143 L226 171 Q205 188 184 171Z" fill="#21172d"/><path d="M165 140 Q180 124 195 140 Q180 158 165 140Z" fill="#f2b1b8"/>'},
+    guitar:{bg1:'#79516c',bg2:'#30203c',glow:'#f2c29f',symbol:'♫',art:'<path d="M170 57 L184 48 L194 60 L180 70Z" fill="#e8bd9a"/><path d="M180 66 L195 164" stroke="#e8bd9a" stroke-width="8" stroke-linecap="round"/><path d="M181 107 C145 92 130 123 145 145 C157 165 188 154 185 133 C203 154 230 137 222 116 C215 95 190 96 181 107Z" fill="#c78b72" stroke="#f4d1ae" stroke-width="3"/><circle cx="182" cy="128" r="8" fill="#35213a"/><path d="M52 170 Q70 128 92 169 Q112 125 130 170" fill="none" stroke="#e6a7b4" stroke-width="5" stroke-linecap="round"/><path d="M65 159 Q91 145 117 159" fill="none" stroke="#f5c6aa" stroke-width="3"/>'},
+    piano:{bg1:'#76516c',bg2:'#29203e',glow:'#f0b6c5',symbol:'✿',art:'<path d="M48 142 H272 V178 H48Z" rx="5" fill="#201522" stroke="#f1c9ae" stroke-width="3"/><path d="M60 143 V178 M83 143 V178 M106 143 V178 M129 143 V178 M152 143 V178 M175 143 V178 M198 143 V178 M221 143 V178 M244 143 V178" stroke="#f6dfd2" stroke-width="3"/><path d="M72 143 V162 M95 143 V162 M141 143 V162 M164 143 V162 M187 143 V162 M233 143 V162" stroke="#bd8b9c" stroke-width="7"/><path d="M157 68 C125 43 104 77 127 99 L160 128 L194 98 C218 73 189 42 160 68Z" fill="#d88ba3" stroke="#f4c5b6" stroke-width="3"/><path d="M160 128 Q148 149 135 157" fill="none" stroke="#91a17c" stroke-width="4"/><path d="M160 125 Q179 139 194 151" fill="none" stroke="#91a17c" stroke-width="4"/>'},
+    headphones:{bg1:'#66486f',bg2:'#251b3b',glow:'#f2aeca',symbol:'♡',art:'<path d="M90 133 V111 A70 70 0 0 1 230 111 V133" fill="none" stroke="#f1c5d0" stroke-width="15" stroke-linecap="round"/><rect x="78" y="120" width="28" height="63" rx="13" fill="#d98ca8" stroke="#ffe1d5" stroke-width="3"/><rect x="214" y="120" width="28" height="63" rx="13" fill="#d98ca8" stroke="#ffe1d5" stroke-width="3"/><path d="M160 93 C137 70 113 96 132 116 L160 143 L188 116 C207 96 183 70 160 93Z" fill="#f3b5c5" stroke="#ffe3d5" stroke-width="3"/><path d="M50 183 Q75 166 100 183 T150 183 T200 183 T270 183" fill="none" stroke="#dca1bd" stroke-width="3" opacity=".8"/>'},
+    letter:{bg1:'#80546a',bg2:'#30203e',glow:'#f4c6a7',symbol:'♡',art:'<path d="M90 75 H230 V168 H90Z" rx="5" fill="#f0d0b7" stroke="#fff0dc" stroke-width="3"/><path d="M90 80 L160 133 L230 80" fill="none" stroke="#b8798c" stroke-width="4"/><path d="M160 126 C143 107 125 126 142 143 L160 159 L178 143 C195 126 177 107 160 126Z" fill="#c66f8e"/><path d="M62 160 Q70 127 91 150 Q108 125 120 157 M201 157 Q220 127 232 151 Q251 128 260 160" fill="none" stroke="#e4a0b0" stroke-width="5" stroke-linecap="round"/><circle cx="72" cy="111" r="10" fill="#d78ca3"/><circle cx="249" cy="103" r="10" fill="#d78ca3"/>'}
+  };
+  const s=scenes[scene];
+  const svg='<svg class="song-illustration" viewBox="0 0 320 220" role="img" aria-label="Romantic '+scene+' illustration" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+s.bg1+'"/><stop offset="1" stop-color="'+s.bg2+'"/></linearGradient><radialGradient id="r"><stop stop-color="'+s.glow+'" stop-opacity=".65"/><stop offset="1" stop-color="'+s.glow+'" stop-opacity="0"/></radialGradient></defs><rect width="320" height="220" fill="url(#g)"/><circle cx="160" cy="105" r="130" fill="url(#r)"/><g opacity=".8" fill="#ffe5c9"><path d="M40 36 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4Z"/><path d="M278 42 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3Z"/></g><g>'+s.art+'</g><path d="M0 204 Q80 190 160 204 T320 204 V220 H0Z" fill="#160e21" opacity=".35"/></svg>';
+  const art=el('div',null,'music-art');
+  const image=el('img',null,'song-illustration');
+  image.alt='Romantic artwork for '+raw;
+  image.src='data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg);
+  art.append(image,el('div',raw,'music-cover-title'));
+  return art;
+}
+
+let photoSlideshowTimer=null;
+let photoSlides=[];
+let photoIndex=0;
+let photoPlaying=true;
+
+function stopPhotoSlideshow(){
+  if(photoSlideshowTimer){clearInterval(photoSlideshowTimer);photoSlideshowTimer=null;}
+  photoSlides=[];
+  photoIndex=0;
+  photoPlaying=true;
+}
+
+function renderPhotographySlideshow(list,area){
+  stopPhotoSlideshow();
+  area.classList.add('photo-slideshow');
+  const stage=el('section',null,'photo-stage');
+  const inner=el('div',null,'photo-stage-inner');
+  const loading=el('p','♡ Preparing your photographs…','muted');
+  inner.append(loading);
+  const count=el('div','0 / 0','photo-count');
+  const caption=el('div','Our moments','photo-caption');
+  const prev=el('button','‹','photo-arrow photo-prev');prev.type='button';prev.setAttribute('aria-label','Previous photo');
+  const next=el('button','›','photo-arrow photo-next');next.type='button';next.setAttribute('aria-label','Next photo');
+  const controls=el('div',null,'photo-controls');
+  const play=el('button','Ⅱ  Pause','photo-control');play.type='button';
+  const progress=el('div',null,'photo-progress');const progressFill=el('span');progress.append(progressFill);
+  const fullscreen=el('button','⛶  Full screen','photo-control');fullscreen.type='button';
+  controls.append(play,progress,fullscreen);
+  const thumbs=el('div',null,'photo-thumbs');
+  stage.append(inner,count,caption,prev,next);
+  area.append(stage,controls,thumbs);
+
+  const show=(index)=>{
+    if(!photoSlides.length)return;
+    photoIndex=(index+photoSlides.length)%photoSlides.length;
+    const item=photoSlides[photoIndex];
+    const image=el('img');image.src=item.url;image.alt=item.memory.title||'Our photograph';
+    const fitFrame=()=>{
+      if(!image.naturalWidth||!image.naturalHeight)return;
+      const ratio=image.naturalWidth/image.naturalHeight;
+      inner.style.setProperty('--photo-ratio',ratio);
+      const availableWidth=stage.clientWidth-16;
+      const maxHeight=Math.min(window.innerHeight*.70,window.innerWidth*.68);
+      const frameWidth=Math.max(120,Math.min(availableWidth,maxHeight*ratio));
+      inner.style.width=frameWidth+'px';
+      inner.style.aspectRatio=ratio;
+    };
+    image.addEventListener('load',fitFrame,{once:true});
+    inner.replaceChildren(image);
+    if(image.complete)fitFrame();
+    count.textContent=(photoIndex+1)+' / '+photoSlides.length;
+    caption.replaceChildren(document.createTextNode('♡  '+(item.memory.title||'Our moment')));
+    if(item.memory.date)caption.append(el('small','▦  '+item.memory.date));
+    progressFill.style.width=((photoIndex+1)/photoSlides.length*100)+'%';
+    [...thumbs.children].forEach((node,i)=>node.classList.toggle('active',i===photoIndex));
+    const active=thumbs.children[photoIndex];if(active)active.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+  };
+  const start=()=>{
+    if(photoSlideshowTimer)clearInterval(photoSlideshowTimer);
+    photoPlaying=true;play.textContent='Ⅱ  Pause';
+    if(photoSlides.length>1)photoSlideshowTimer=setInterval(()=>show(photoIndex+1),5000);
+  };
+  const pause=()=>{
+    if(photoSlideshowTimer){clearInterval(photoSlideshowTimer);photoSlideshowTimer=null;}
+    photoPlaying=false;play.textContent='▶  Play';
+  };
+  prev.onclick=()=>show(photoIndex-1);
+  next.onclick=()=>show(photoIndex+1);
+  play.onclick=()=>photoPlaying?pause():start();
+  fullscreen.onclick=()=>{
+    const item=photoSlides[photoIndex];if(!item)return;
+    const big=el('img');big.src=item.url;big.alt=item.memory.title||'Our photograph';
+    openLightbox(item.memory.title||'Our photograph',big);
+  };
+
+  Promise.all(list.filter(m=>m.fileId).map(async memory=>{
+    try{const {url,blob}=await fetchPrivateBlob(memory.fileId);if(detectPreviewKind(memory,blob.type)!=='image')return null;return {memory,url};}
+    catch{return null;}
+  })).then(items=>{
+    photoSlides=items.filter(Boolean);
+    if(!photoSlides.length){inner.replaceChildren(el('p','No photographs could be loaded. Please check your private Drive connection.','muted'));count.textContent='0 / 0';caption.textContent='Your photographs will appear here.';play.disabled=true;return;}
+    photoSlides.forEach((item,i)=>{
+      const button=el('button',null,'photo-thumb');button.type='button';button.setAttribute('aria-label','Show photo '+(i+1));
+      const image=el('img');image.src=item.url;image.alt=item.memory.title||'Photo thumbnail';button.append(image);
+      button.onclick=()=>show(i);thumbs.append(button);
+    });
+    show(0);
+    start();
+  });
+}
+
+function renderAlbum(){
+  const area=$('collection');
+  area.classList.toggle('music-collection',current==='songs');
+  area.classList.remove('photo-slideshow');
+  area.replaceChildren();
+  const list=memories
+    .filter(m=>current==='timeline'||m.cat===current)
+    .sort((a,b)=>b.date.localeCompare(a.date));
+
+  if(current==='photos'){
+    if(!list.length){area.append(el('p','♡ Add your first photograph to begin your slideshow.','photo-empty'));return;}
+    renderPhotographySlideshow(list,area);
+    return;
+  }
+
+  if(!list.length){
+    area.append(el('p','♡ Every memory has a home here. Add your first memory.','muted'));
+    return;
+  }
+
+  list.forEach(m=>{
+    const card=el('article',null,'memory');
+    const actions=el('div',null,'mem-actions');
+
+    if(m.fileId){
+      const holder=el('div',m.cat==='videos'?'Preparing your little film…':'Loading preview…',m.cat==='videos'?'video-loading':'muted');
+      if(m.cat==='videos'){holder.append(el('div','▷','video-symbol'),el('small','Your film will load as it comes into view.'));}
+      card.append(holder);
+      const kindGuess=detectPreviewKind(m,m.mimeType);
+
+      const loadMedia=()=>{
+        fetchPrivateBlob(m.fileId).then(async({url,blob})=>{
+          holder.replaceChildren();
+          holder.className='';
+          const kind=detectPreviewKind(m,blob.type);
+
+          if(kind==='image'){
+            const img=el('img',null,'zoomable');
+            img.alt=m.title;img.src=url;img.title='Click to view full screen';
+            img.onclick=()=>{const big=el('img');big.src=url;big.alt=m.title;openLightbox(m.title,big);};
+            holder.append(img);
+          }else if(kind==='video'){
+            const vid=el('video');
+            vid.controls=true;vid.playsInline=true;vid.preload='metadata';vid.src=url;
+            vid.setAttribute('controlsList','');
+            holder.append(vid);
+            const fullBtn=el('button','Full Screen','plain');
+            fullBtn.style.fontSize='12px';fullBtn.style.padding='7px 12px';
+            fullBtn.onclick=()=>{
+              vid.pause();
+              const bigVid=el('video');
+              bigVid.controls=true;bigVid.playsInline=true;bigVid.autoplay=true;bigVid.src=url;
+              openLightbox(m.title,bigVid);
+              requestNativeFullscreen(bigVid);
+            };
+            actions.prepend(fullBtn);
+          }else if(kind==='audio'){
+            holder.className='music-card';
+            const art=buildMusicArtwork(m.title||m.filename||'Our Melody');
+            const kicker=el('div','A MEMORY IN EVERY NOTE','music-kicker');
+            const musicTitle=el('h3',m.title,'music-heading');
+            const dateLine=el('div',m.date,'music-date');
+            const wave=el('div',null,'music-wave');
+            for(let i=0;i<31;i++){const bar=document.createElement('i');bar.style.height=(7+((i*13+String(m.title||'').length*7)%19))+'px';wave.append(bar);}
+            const aud=el('audio');
+            aud.preload='metadata';aud.src=url;
+            aud.style.display='none';
+            const player=el('div',null,'music-player');
+            const top=el('div',null,'music-player-top');
+            const play=el('button','▶','music-play');play.type='button';play.setAttribute('aria-label','Play '+m.title);
+            const track=el('div',null,'music-track');
+            const seek=el('input');seek.type='range';seek.min='0';seek.max='1000';seek.value='0';seek.setAttribute('aria-label','Track position');
+            const times=el('div',null,'music-time');const elapsed=el('span','0:00');const duration=el('span','0:00');times.append(elapsed,duration);
+            track.append(seek,times);top.append(play,track);
+            const bottom=el('div',null,'music-player-bottom');
+            const volIcon=el('span','VOL');const volume=el('input');volume.type='range';volume.min='0';volume.max='1';volume.step='0.05';volume.value='0.8';volume.setAttribute('aria-label','Volume');aud.volume=0.8;
+            bottom.append(volIcon,volume);player.append(top,bottom);
+            const fmt=t=>{if(!Number.isFinite(t))return '0:00';const mm=Math.floor(t/60);const ss=Math.floor(t%60).toString().padStart(2,'0');return mm+':'+ss;};
+            play.onclick=()=>{if(aud.paused){document.querySelectorAll('audio').forEach(other=>{if(other!==aud)other.pause();});aud.play().catch(()=>{});}else aud.pause();};
+            aud.addEventListener('play',()=>{play.textContent='Ⅱ';play.setAttribute('aria-label','Pause '+m.title);});
+            aud.addEventListener('pause',()=>{play.textContent='▶';play.setAttribute('aria-label','Play '+m.title);});
+            aud.addEventListener('ended',()=>{play.textContent='▶';seek.value='0';elapsed.textContent='0:00';});
+            aud.addEventListener('loadedmetadata',()=>{duration.textContent=fmt(aud.duration);});
+            aud.addEventListener('timeupdate',()=>{elapsed.textContent=fmt(aud.currentTime);if(Number.isFinite(aud.duration)&&aud.duration>0)seek.value=String(Math.round(aud.currentTime/aud.duration*1000));});
+            seek.oninput=()=>{if(Number.isFinite(aud.duration)&&aud.duration>0)aud.currentTime=(Number(seek.value)/1000)*aud.duration;};
+            volume.oninput=()=>{aud.volume=Number(volume.value);};
+            holder.append(art,kicker,musicTitle,dateLine,wave,player,aud);
+          }else if(kind==='html'){
+            const htmlText=await blob.text();
+            const frame=el('iframe',null,'doc-preview');
+            frame.setAttribute('sandbox','allow-scripts allow-forms');
+            frame.srcdoc=htmlText;
+            frame.title=m.title;
+            holder.append(frame);
+            const fullBtn=el('button','Open Interactive Page','plain');
+            fullBtn.style.fontSize='12px';fullBtn.style.padding='7px 12px';
+            fullBtn.onclick=()=>{
+              const f=el('iframe');
+              f.setAttribute('sandbox','allow-scripts allow-forms');
+              f.srcdoc=htmlText;
+              openLightbox(m.title,f);
+            };
+            actions.prepend(fullBtn);
+          }else if(kind==='pdf'){
+            const frame=el('iframe',null,'doc-preview');
+            frame.src=url;frame.title=m.title;
+            holder.append(frame);
+            const fullBtn=el('button','Full Screen Preview','plain');
+            fullBtn.style.fontSize='12px';fullBtn.style.padding='7px 12px';
+            fullBtn.onclick=()=>{const f=el('iframe');f.src=url;openLightbox(m.title,f);};
+            actions.prepend(fullBtn);
+          }else if(kind==='text'){
+            const pre=el('pre',await blob.text(),'txt-preview');
+            holder.append(pre);
+          }else{
+            holder.append(el('p','📄 '+(m.filename||'Attached file'),'muted'));
+          }
+
+          const dl=el('a','Download','plain');
+          dl.href=url;dl.download=m.filename||'memory';
+          actions.prepend(dl);
+        }).catch(()=>{holder.textContent='Unable to load preview.';});
+      };
+
+      if(blobCache.has(m.fileId)){
+        loadMedia();
+      }else if(lazyObserver){
+        card._loadMedia=loadMedia;
+        lazyObserver.observe(card);
+      }else{
+        loadMedia();
+      }
+    }
+
+    if(m.cat==='songs'||m.cat==='voice'){
+      if(m.note)card.append(el('p',m.note));
+    }else{
+      card.append(el('h3',m.title),el('small',m.date),el('p',m.note));
+    }
+
+    const isAdmin=signedInProfile&&signedInProfile.role==='admin';
+
+    const editBtn=el('button','Edit','plain');
+    editBtn.style.fontSize='12px';editBtn.style.padding='7px 12px';
+    editBtn.hidden=!isAdmin;
+    editBtn.onclick=()=>openEdit(m);
+    actions.append(editBtn);
+
+    const del=el('button','Remove','plain');
+    del.style.fontSize='12px';del.style.padding='7px 12px';
+    del.hidden=!isAdmin;
+    del.onclick=async()=>{
+      if(!confirm('Delete this memory permanently from Google Drive?'))return;
+      del.disabled=true;del.textContent='Deleting…';
+      try{
+        const res=await fetch(`${WORKER_API}/api/memories/${encodeURIComponent(m.id)}`,{
+          method:'DELETE',
+          headers:{Authorization:'Bearer '+googleIdToken}
+        });
+        const data=await res.json();
+        if(!res.ok)throw new Error(data.error||'Delete failed');
+        if(m.fileId&&blobCache.has(m.fileId)){
+          URL.revokeObjectURL(blobCache.get(m.fileId).url);
+          blobCache.delete(m.fileId);
+        }
+        memories=memories.filter(x=>x.id!==m.id);
+        renderAlbum();
+      }catch(err){
+        alert(err.message||'Could not delete memory.');
+        del.disabled=false;del.textContent='Remove';
+      }
+    };
+    actions.append(del);
+    card.append(actions);
+    area.append(card);
+  });
+}
+
+cats.filter(c=>c[0]!=='timeline').forEach(c=>{
+  const o=el('option',c[2]);o.value=c[0];$('category').append(o);
+});
+
+function updateFile(){
+  const c=$('category').value;
+  $('file').accept=({photos:'image/*',songs:'audio/*',voice:'audio/*',videos:'video/*'})[c]||'';
+  $('file').required=!editingMemory&&['photos','songs','voice','videos','files'].includes(c);
+}
+
+function add(){
+  if(!signedInProfile||signedInProfile.role!=='admin'){alert('Only the admin can add memories.');return;}
+  editingMemory=null;
+  $('modalTitle').textContent='Add a memory';
+  $('saveBtn').textContent='Save to Google Drive';
+  $('catLabel').hidden=false;
+  $('fileLabel').hidden=false;
+  $('fileHint').hidden=false;
+  $('form').reset();
+  $('category').value=current&&current!=='timeline'?current:'photos';
+  const d=new Date();
+  $('date').value=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+  updateFile();
+  $('modal').showModal();
+}
+
+function openEdit(m){
+  if(!signedInProfile||signedInProfile.role!=='admin'){alert('Only the admin can edit memories.');return;}
+  editingMemory=m;
+  $('modalTitle').textContent='Edit memory';
+  $('saveBtn').textContent='Update Memory';
+  $('catLabel').hidden=true;
+  $('fileLabel').hidden=true;
+  $('fileHint').hidden=true;
+  $('file').required=false;
+  $('category').value=m.cat;
+  $('title').value=m.title;
+  $('date').value=m.date;
+  $('note').value=m.note||'';
+  $('modal').showModal();
+}
+
+async function loadAllMemories(){
+  if(!googleIdToken)return;
+  $('storageNotice').textContent='🔒 Loading encrypted memories from Google Drive…';
+  try{
+    const res=await fetch(`${WORKER_API}/api/memories`,{
+      headers:{Authorization:'Bearer '+googleIdToken},
+      cache:'no-store'
+    });
+    const data=await res.json();
+    memories=Array.isArray(data.memories)?data.memories:[];
+    if(data.error){
+      $('storageNotice').textContent='⚠️ Google Drive not connected yet. Admin must click "Connect Google Drive" first.';
+    }else{
+      $('storageNotice').textContent=`🔒 PRIVATE GOOGLE DRIVE CONNECTED: ${memories.length} memories safely stored in your private Google Drive.`;
+    }
+    renderTiles();
+    if(current)renderAlbum();
+  }catch{
+    $('storageNotice').textContent='⚠️ Could not reach storage server. Check your internet connection.';
+  }
+}
+
+$('category').onchange=updateFile;
+$('enter').onclick=async()=>{
+  if(!signedInProfile)return;
+  $('welcome').hidden=true;
+  $('main').hidden=false;
+  home();
+  await loadAllMemories();
+};
+$('exit').onclick=()=>{
+  blobCache.forEach(entry=>URL.revokeObjectURL(entry.url));
+  blobCache.clear();
+  memories=[];
+  googleIdToken=null;
+  signedInProfile=null;
+  applyRole();
+  $('enter').disabled=true;
+  $('signinStatus').textContent='Signed out. Choose your Google account again.';
+  google.accounts.id.disableAutoSelect();
+  $('main').hidden=true;
+  $('welcome').hidden=false;
+  document.querySelectorAll('audio,video').forEach(m=>m.pause());
+};
+$('back').onclick=home;
+$('add').onclick=$('addAlbum').onclick=add;
+$('cancel').onclick=()=>{editingMemory=null;$('modal').close();};
+
+$('form').onsubmit=async e=>{
+  e.preventDefault();
+  if(!signedInProfile||signedInProfile.role!=='admin'){alert('Admin access required.');return;}
+
+  const btn=$('saveBtn');
+
+  if(editingMemory){
+    btn.disabled=true;btn.textContent='Updating…';
+    try{
+      const newTitle=$('title').value;
+      const newDate=$('date').value;
+      const newNote=$('note').value;
+
+      const fd=new FormData();
+      fd.append('cat',editingMemory.cat);
+      fd.append('title',newTitle);
+      fd.append('date',newDate);
+      fd.append('note',newNote);
+      if(editingMemory.fileId)fd.append('fileId',editingMemory.fileId);
+      if(editingMemory.filename)fd.append('filename',editingMemory.filename);
+      if(editingMemory.mimeType)fd.append('mimeType',editingMemory.mimeType);
+
+      const postRes=await fetch(`${WORKER_API}/api/memories`,{
+        method:'POST',
+        headers:{Authorization:'Bearer '+googleIdToken},
+        body:fd
+      });
+      const postData=await postRes.json().catch(()=>({}));
+      if(!postRes.ok)throw new Error(postData.error||'Could not save updated memory.');
+
+      if(postData.memory&&postData.memory.id&&postData.memory.id!==editingMemory.id){
+        await fetch(`${WORKER_API}/api/memories/${encodeURIComponent(editingMemory.id)}`,{
+          method:'DELETE',
+          headers:{Authorization:'Bearer '+googleIdToken}
+        }).catch(()=>{});
+      }
+
+      const idx=memories.findIndex(x=>x.id===editingMemory.id);
+      const updatedMem={
+        ...editingMemory,
+        ...(postData.memory||{}),
+        title:newTitle,
+        date:newDate,
+        note:newNote,
+        fileId:editingMemory.fileId,
+        filename:editingMemory.filename,
+        mimeType:editingMemory.mimeType
+      };
+      if(idx!==-1)memories[idx]=updatedMem;
+      editingMemory=null;
+      $('modal').close();
+      renderAlbum();
+    }catch(err){
+      alert(err.message||'Failed to update memory.');
+    }finally{
+      btn.disabled=false;btn.textContent='Update Memory';
+    }
+    return;
+  }
+
+  const f=$('file').files[0];
+  const cat=$('category').value;
+  const prefix=({photos:'image/',songs:'audio/',voice:'audio/',videos:'video/'})[cat];
+  if(f&&prefix&&f.type&&!f.type.startsWith(prefix)){alert('Please select the correct media type.');return;}
+
+  btn.disabled=true;btn.textContent='Uploading to Google Drive…';
+  try{
+    const fd=new FormData();
+    fd.append('cat',cat);
+    fd.append('title',$('title').value);
+    fd.append('date',$('date').value);
+    fd.append('note',$('note').value);
+    if(f)fd.append('file',f);
+
+    const res=await fetch(`${WORKER_API}/api/memories`,{
+      method:'POST',
+      headers:{Authorization:'Bearer '+googleIdToken},
+      body:fd
+    });
+    const data=await res.json();
+    if(!res.ok)throw new Error(data.error||'Upload failed');
+    memories.unshift(data.memory);
+    $('storageNotice').textContent=`🔒 PRIVATE GOOGLE DRIVE CONNECTED: ${memories.length} memories safely stored in your private Google Drive.`;
+    $('modal').close();
+    openAlbum(cat);
+  }catch(err){
+    alert(err.message||'Failed to upload memory to Google Drive.');
+  }finally{
+    btn.disabled=false;btn.textContent='Save to Google Drive';
+  }
+};
+
+async function connectGoogleDrive(){
+  if(signedInProfile?.role!=='admin'||!googleIdToken){alert('Please sign in as Admin again.');return;}
+  const button=$('connectDrive');button.disabled=true;
+  try{
+    const response=await fetch(`${WORKER_API}/oauth/start`,{
+      headers:{Authorization:'Bearer '+googleIdToken},
+      cache:'no-store'
+    });
+    const data=await response.json();
+    if(!response.ok||!data.authorization_url)throw new Error(data.error||'Unable to start Google Drive authorization.');
+    const authorizationUrl=new URL(data.authorization_url);
+    if(authorizationUrl.protocol!=='https:'||authorizationUrl.hostname!=='accounts.google.com')throw new Error('Unexpected authorization destination.');
+    window.location.assign(authorizationUrl.href);
+  }catch(error){
+    alert(error.message||'Could not connect Google Drive.');
+    button.disabled=false;
+  }
+}
+$('connectDrive').onclick=connectGoogleDrive;
+
+async function checkGoogleDriveStatus(){
+  if(signedInProfile?.role!=='admin'||!googleIdToken){alert('Please sign in as Admin again.');return;}
+  const button=$('checkDrive');
+  button.disabled=true;
+  const original=button.textContent;
+  button.textContent='Checking Drive…';
+  try{
+    const response=await fetch(`${WORKER_API}/api/drive/status`,{
+      headers:{Authorization:'Bearer '+googleIdToken},
+      cache:'no-store'
+    });
+    const data=await response.json();
+    if(data.folder_access===true){
+      alert('Google Drive connected! Root Folder: '+(data.folder_name||'My Little Universe'));
+      await loadAllMemories();
+    }else{
+      alert('Google Drive not connected yet. Click "Connect Google Drive" first.');
+    }
+  }catch(error){
+    alert('Drive status request failed. '+(error.message||'Check connection.'));
+  }finally{
+    button.disabled=false;
+    button.textContent=original;
+  }
+}
+$('checkDrive').onclick=checkGoogleDriveStatus;
+
+function applyRole(){
+  const isAdmin=signedInProfile?.role==='admin';
+  $('add').hidden=!isAdmin;
+  $('addAlbum').hidden=!isAdmin;
+  $('connectDrive').hidden=!isAdmin;
+  $('checkDrive').hidden=!isAdmin;
+  $('accountInfo').textContent=signedInProfile?`${signedInProfile.name} · ${isAdmin?'Admin':'Partner'}`:'';
+  renderTiles();
+  if(current)renderAlbum();
+}
+
+async function handleGoogleCredential(response){
+  $('enter').disabled=true;
+  $('signinStatus').textContent='Verifying your Google account securely…';
+  try{
+    if(!response?.credential)throw new Error('Missing credential');
+    const result=await fetch(`${WORKER_API}/api/me`,{
+      headers:{Authorization:'Bearer '+response.credential},
+      cache:'no-store'
+    });
+    const data=await result.json();
+    if(!result.ok||!data.authenticated||!['admin','member'].includes(data.role)){
+      if(result.status===403)throw new Error('This Google account is not authorized.');
+      throw new Error(data.error||'Google account verification failed.');
+    }
+    googleIdToken=response.credential;
+    signedInProfile={name:data.name||'Friend',email:data.email,role:data.role};
+    applyRole();
+    $('signinStatus').textContent=`Verified: ${data.email} (${data.role==='admin'?'Admin':'Partner'}). Welcome to our universe ♡`;
+    $('enter').disabled=false;
+  }catch(err){
+    googleIdToken=null;
+    signedInProfile=null;
+    $('enter').disabled=true;
+    $('signinStatus').textContent=err.message||'Unable to verify account. Please try again.';
+  }
+}
+
+function initializeGoogle(){
+  if(!window.google?.accounts?.id){
+    $('signinStatus').textContent='Google sign-in could not load. Check internet access or browser privacy settings.';
+    return;
+  }
+  google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:handleGoogleCredential,auto_select:false});
+  google.accounts.id.renderButton($('googleSignin'),{theme:'filled_black',size:'large',shape:'pill',text:'continue_with',width:280});
+}
+window.addEventListener('load',initializeGoogle);
+</script></body></html>
