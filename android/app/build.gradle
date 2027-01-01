@@ -21,7 +21,7 @@ android {
             storeFile file("release-keystore.jks")
             storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD") ?: ""
             keyAlias System.getenv("ANDROID_KEY_ALIAS") ?: "universe-release"
-            keyPassword System.getenv("ANDROID_KEYSTORE_PASSWORD") ?: ""
+            keyPassword System.getenv("ANDROID_KEY_PASSWORD") ?: ""
         }
     }
 
