@@ -582,12 +582,13 @@ class MainActivity : ComponentActivity() {
         var duration by remember(file.absolutePath) { mutableIntStateOf(0) }
         var volume by remember(file.absolutePath) { mutableFloatStateOf(0.82f) }
         var error by remember(file.absolutePath) { mutableStateOf("") }
-        val artworkIndex = remember(file.absolutePath) { (file.name.hashCode().toLong().ushr(1) % 4).toInt() }
+        val artworkIndex = remember(file.absolutePath) { (file.name.hashCode().toLong().ushr(1) % 5).toInt() }
         val artworkBrush = when (artworkIndex) {
-            0 -> Brush.linearGradient(listOf(Color(0xFF6A3B58), Color(0xFF2B172B), Color(0xFFB8758E)))
-            1 -> Brush.linearGradient(listOf(Color(0xFF72506A), Color(0xFF342039), Color(0xFFD29B86)))
-            2 -> Brush.linearGradient(listOf(Color(0xFF8B536B), Color(0xFF28182E), Color(0xFFB88B9B)))
-            else -> Brush.linearGradient(listOf(Color(0xFF57415F), Color(0xFF241526), Color(0xFFC18C9C)))
+            0 -> Brush.linearGradient(listOf(Color(0xFF8D3D52), Color(0xFF281321), Color(0xFFCE796F)))
+            1 -> Brush.linearGradient(listOf(Color(0xFF62405D), Color(0xFF211426), Color(0xFFB8758E)))
+            2 -> Brush.linearGradient(listOf(Color(0xFF9B514C), Color(0xFF301727), Color(0xFF6C3B68)))
+            3 -> Brush.linearGradient(listOf(Color(0xFF55405F), Color(0xFF1D1428), Color(0xFFC17B82)))
+            else -> Brush.linearGradient(listOf(Color(0xFF9A5368), Color(0xFF2B1427), Color(0xFF65405A)))
         }
         DisposableEffect(file.absolutePath) {
             val mediaPlayer = android.media.MediaPlayer()
@@ -623,7 +624,7 @@ class MainActivity : ComponentActivity() {
                 if (p != null) {
                     try { position = p.currentPosition.coerceIn(0, duration.coerceAtLeast(0)) } catch (_: Exception) {}
                 }
-                delay(400)
+                delay(350)
             }
         }
         fun timeLabel(ms: Int): String {
@@ -631,27 +632,70 @@ class MainActivity : ComponentActivity() {
             return "%d:%02d".format(total / 60, total % 60)
         }
         Column(
-            Modifier.fillMaxWidth().background(Color(0xFF1D1020), RoundedCornerShape(18.dp)).padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            Modifier.fillMaxWidth().background(Color(0xFF160D19), RoundedCornerShape(22.dp)).padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("NOW PLAYING", color = Color(0xFFD99BB0), fontSize = 9.sp, letterSpacing = 2.5.sp)
+                Spacer(Modifier.weight(1f))
+                Text("♡", color = Color(0xFFF0C6A5), fontSize = 20.sp)
+            }
             Box(
-                Modifier.fillMaxWidth().height(142.dp).background(artworkBrush, RoundedCornerShape(14.dp)),
+                Modifier.fillMaxWidth().height(230.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Text("✦", color = Cream, fontSize = 24.sp, modifier = Modifier.align(Alignment.TopStart).padding(14.dp))
-                Text("✦", color = Gold, fontSize = 20.sp, modifier = Modifier.align(Alignment.TopEnd).padding(16.dp))
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(if (artworkIndex % 2 == 0) "♡" else "♫", color = Rose, fontSize = 58.sp)
-                    Text("A MEMORY IN EVERY NOTE", color = Cream, fontSize = 9.sp, letterSpacing = 3.sp)
+                Box(
+                    Modifier.size(210.dp).background(
+                        Brush.radialGradient(listOf(Color(0xFF6C344C), Color(0xFF281426), Color(0xFF120B15))),
+                        CircleShape
+                    ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Box(
+                        Modifier.size(176.dp).background(artworkBrush, CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Box(Modifier.size(146.dp).background(Color(0xFF1B1020).copy(alpha=.28f), CircleShape))
+                        Box(
+                            Modifier.size(116.dp).background(
+                                Brush.radialGradient(listOf(Color(0xFFE5A0A4), Color(0xFF8C405B), Color(0xFF32192D))),
+                                CircleShape
+                            ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(if (artworkIndex % 2 == 0) "♡" else "♫", color = Color(0xFFFFE8D8), fontSize = 54.sp)
+                        }
+                    }
                 }
+                Text("‹", color = Color(0xFFFFE8D8), fontSize = 25.sp, modifier = Modifier.align(Alignment.CenterStart).padding(start=4.dp))
+                Text("›", color = Color(0xFFFFE8D8), fontSize = 25.sp, modifier = Modifier.align(Alignment.CenterEnd).padding(end=4.dp))
+            }
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                Text(file.name.substringBeforeLast('.', file.name), color = Color(0xFFFFE8D8), fontSize = 19.sp, fontWeight = FontWeight.SemiBold, maxLines=1, overflow=TextOverflow.Ellipsis)
+                Text("A little memory, kept in a melody", color = Color(0xFFD99BB0), fontSize = 11.sp, modifier = Modifier.padding(top=3.dp))
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                Text("♫  ♫  ♫  ♫  ♫  ♫  ♫  ♫  ♫", color = Rose, fontSize = 16.sp, letterSpacing = 2.sp)
+                Text("▂ ▅ ▃ ▆ ▄ ▇ ▅ ▃ ▆ ▄ ▇ ▅ ▃ ▆ ▄ ▂", color = Color(0xFFD99BB0), fontSize = 16.sp, letterSpacing = 1.sp)
             }
-            if (error.isNotBlank()) {
-                Text(error, color = Color(0xFFFFB4AB), fontSize = 12.sp)
+            Slider(
+                value = if (duration > 0) position.toFloat().coerceIn(0f, duration.toFloat()) else 0f,
+                onValueChange = { value ->
+                    position = value.toInt()
+                    if (prepared) try { player?.seekTo(position) } catch (_: Exception) {}
+                },
+                valueRange = 0f..duration.coerceAtLeast(1).toFloat(),
+                enabled = prepared,
+                colors = SliderDefaults.colors(thumbColor = Color(0xFFE6A0B2), activeTrackColor = Color(0xFFE6A0B2), inactiveTrackColor = Color(0xFF67465B))
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(timeLabel(position), color = Color(0xFFE8D3D8), fontSize = 10.sp)
+                Text(timeLabel(duration), color = Color(0xFFE8D3D8), fontSize = 10.sp)
             }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceEvenly) {
+                TextButton(
+                    enabled = prepared,
+                    onClick = { try { player?.seekTo((position - 10000).coerceAtLeast(0)) } catch (_: Exception) {} }
+                ) { Text("↶ 10", color = Color(0xFFE8D3D8), fontSize=12.sp) }
                 Button(
                     enabled = prepared && error.isBlank(),
                     onClick = {
@@ -667,30 +711,16 @@ class MainActivity : ComponentActivity() {
                     },
                     shape = CircleShape,
                     contentPadding = PaddingValues(0.dp),
-                    modifier = Modifier.size(56.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Rose, disabledContainerColor = Rose.copy(alpha=.45f))
-                ) {
-                    Text(if (playing) "Ⅱ" else "▶", color = Ink, fontSize = 23.sp)
-                }
-                Column(Modifier.weight(1f)) {
-                    Slider(
-                        value = if (duration > 0) position.toFloat().coerceIn(0f, duration.toFloat()) else 0f,
-                        onValueChange = { value ->
-                            position = value.toInt()
-                            if (prepared) try { player?.seekTo(position) } catch (_: Exception) {}
-                        },
-                        valueRange = 0f..duration.coerceAtLeast(1).toFloat(),
-                        enabled = prepared,
-                        colors = SliderDefaults.colors(thumbColor = Rose, activeTrackColor = Rose, inactiveTrackColor = Color(0xFF806477))
-                    )
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(timeLabel(position), color = Cream, fontSize = 10.sp)
-                        Text(timeLabel(duration), color = Cream, fontSize = 10.sp)
-                    }
-                }
+                    modifier = Modifier.size(62.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE6A0B2), disabledContainerColor = Color(0xFFE6A0B2).copy(alpha=.45f))
+                ) { Text(if (playing) "Ⅱ" else "▶", color = Color(0xFF211321), fontSize=25.sp) }
+                TextButton(
+                    enabled = prepared,
+                    onClick = { try { player?.seekTo((position + 10000).coerceAtMost(duration)) } catch (_: Exception) {} }
+                ) { Text("10 ↷", color = Color(0xFFE8D3D8), fontSize=12.sp) }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("VOL", color = Gold, fontSize = 10.sp, letterSpacing = 1.sp)
+                Text("VOL", color = Color(0xFFF0C6A5), fontSize = 9.sp, letterSpacing = 1.5.sp)
                 Slider(
                     value = volume,
                     onValueChange = {
@@ -698,9 +728,13 @@ class MainActivity : ComponentActivity() {
                         try { player?.setVolume(it, it) } catch (_: Exception) {}
                     },
                     modifier = Modifier.weight(1f).padding(start = 8.dp),
-                    colors = SliderDefaults.colors(thumbColor = Rose, activeTrackColor = Rose, inactiveTrackColor = Color(0xFF806477))
+                    colors = SliderDefaults.colors(thumbColor = Color(0xFFE6A0B2), activeTrackColor = Color(0xFFE6A0B2), inactiveTrackColor = Color(0xFF67465B))
                 )
             }
+            if (!prepared && error.isBlank()) {
+                Text("Preparing audio…", color = Color(0xFFD99BB0), fontSize = 10.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
+            }
+            if (error.isNotBlank()) Text(error, color = Color(0xFFFFB4AB), fontSize = 11.sp)
         }
     }
 
