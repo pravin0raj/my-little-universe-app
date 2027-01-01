@@ -642,9 +642,11 @@ class MainActivity : ComponentActivity() {
                 delay(300)
             }
         }
-        LaunchedEffect(playing, controlsVisible) {
-            if (playing && controlsVisible) {
-                delay(1200)
+        LaunchedEffect(playing, controlsVisible, fullScreen) {
+            // Keep controls available in full-screen mode; in inline mode,
+            // give the user more time before fading them out.
+            if (playing && controlsVisible && !fullScreen) {
+                delay(4000)
                 controlsVisible = false
             }
         }
@@ -693,6 +695,7 @@ class MainActivity : ComponentActivity() {
                     Column(
                         Modifier.align(Alignment.BottomCenter).fillMaxWidth()
                             .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xE6000000))))
+                            .then(if (expanded) Modifier.navigationBarsPadding() else Modifier)
                             .padding(horizontal=10.dp, vertical=8.dp),
                         verticalArrangement=Arrangement.spacedBy(2.dp)
                     ) {
