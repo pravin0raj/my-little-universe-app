@@ -363,7 +363,7 @@ class MainActivity : ComponentActivity() {
                                 }
                             }
                             Spacer(Modifier.height(14.dp))
-                            LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom=22.dp)) {
+                            LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(bottom=22.dp)) {
                                 items(collections) { c ->
                                     val count = memories.count { it.cat == c.id }
                                     CollectionCard(c, count) { selected = c; screen = "collection" }
@@ -568,7 +568,7 @@ class MainActivity : ComponentActivity() {
                     }
                 }, modifier = Modifier.fillMaxWidth().height(230.dp))
                 isAudio -> AudioPreview(file, item.filename ?: item.title)
-                else -> Text("Preview isn't supported for this file type. Use Open attachment.", color=Color(0xFFE0B5BD), fontSize=12.sp)
+                else -> Text("Preview isn't supported for this file type. Use Open attachment.", color=Color(0xFFE0B5BD), fontSize=10.sp)
             }
         }
     }
@@ -632,50 +632,50 @@ class MainActivity : ComponentActivity() {
             return "%d:%02d".format(total / 60, total % 60)
         }
         Column(
-            Modifier.fillMaxWidth().background(Color(0xFF160D19), RoundedCornerShape(22.dp)).padding(14.dp),
+            Modifier.fillMaxWidth().background(Color(0xFF160D19), RoundedCornerShape(16.dp)).padding(9.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("NOW PLAYING", color = Color(0xFFD99BB0), fontSize = 9.sp, letterSpacing = 2.5.sp)
+                Text("NOW PLAYING", color = Color(0xFFD99BB0), fontSize = 8.sp, letterSpacing = 1.5.sp)
                 Spacer(Modifier.weight(1f))
-                Text("♡", color = Color(0xFFF0C6A5), fontSize = 20.sp)
+                Text("♡", color = Color(0xFFF0C6A5), fontSize = 15.sp)
             }
             Box(
-                Modifier.fillMaxWidth().height(165.dp),
+                Modifier.fillMaxWidth().height(88.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Box(
-                    Modifier.size(154.dp).background(
+                    Modifier.size(78.dp).background(
                         Brush.radialGradient(listOf(Color(0xFF6C344C), Color(0xFF281426), Color(0xFF120B15))),
                         CircleShape
                     ),
                     contentAlignment = Alignment.Center
                 ) {
                     Box(
-                        Modifier.size(130.dp).background(artworkBrush, CircleShape),
+                        Modifier.size(66.dp).background(artworkBrush, CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
-                        Box(Modifier.size(108.dp).background(Color(0xFF1B1020).copy(alpha=.28f), CircleShape))
+                        Box(Modifier.size(54.dp).background(Color(0xFF1B1020).copy(alpha=.28f), CircleShape))
                         Box(
-                            Modifier.size(84.dp).background(
+                            Modifier.size(42.dp).background(
                                 Brush.radialGradient(listOf(Color(0xFFE5A0A4), Color(0xFF8C405B), Color(0xFF32192D))),
                                 CircleShape
                             ),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text(if (artworkIndex % 2 == 0) "♡" else "♫", color = Color(0xFFFFE8D8), fontSize = 40.sp)
+                            Text(if (artworkIndex % 2 == 0) "♡" else "♫", color = Color(0xFFFFE8D8), fontSize = 21.sp)
                         }
                     }
                 }
-                Text("‹", color = Color(0xFFFFE8D8), fontSize = 25.sp, modifier = Modifier.align(Alignment.CenterStart).padding(start=4.dp))
-                Text("›", color = Color(0xFFFFE8D8), fontSize = 25.sp, modifier = Modifier.align(Alignment.CenterEnd).padding(end=4.dp))
+                Text("‹", color = Color(0xFFFFE8D8), fontSize = 18.sp, modifier = Modifier.align(Alignment.CenterStart).padding(start=4.dp))
+                Text("›", color = Color(0xFFFFE8D8), fontSize = 18.sp, modifier = Modifier.align(Alignment.CenterEnd).padding(end=4.dp))
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-                Text(displayName.substringBeforeLast('.', displayName), color = Color(0xFFFFE8D8), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines=1, overflow=TextOverflow.Ellipsis)
-                Text("A little memory, kept in a melody", color = Color(0xFFD99BB0), fontSize = 11.sp, modifier = Modifier.padding(top=3.dp))
+                Text(displayName.substringBeforeLast('.', displayName), color = Color(0xFFFFE8D8), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines=1, overflow=TextOverflow.Ellipsis)
+                Text("A little memory, kept in a melody", color = Color(0xFFD99BB0), fontSize = 9.sp, modifier = Modifier.padding(top=1.dp))
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                Text("▂ ▅ ▃ ▆ ▄ ▇ ▅ ▃ ▆ ▄ ▇ ▅ ▃ ▆ ▄ ▂", color = Color(0xFFD99BB0), fontSize = 16.sp, letterSpacing = 1.sp)
+                Text("▂ ▅ ▃ ▆ ▄ ▇ ▅ ▃ ▆ ▄ ▇", color = Color(0xFFD99BB0), fontSize = 11.sp, letterSpacing = 1.sp)
             }
             Slider(
                 value = if (duration > 0) position.toFloat().coerceIn(0f, duration.toFloat()) else 0f,
@@ -688,7 +688,7 @@ class MainActivity : ComponentActivity() {
                 colors = SliderDefaults.colors(thumbColor = Color(0xFFE6A0B2), activeTrackColor = Color(0xFFE6A0B2), inactiveTrackColor = Color(0xFF67465B))
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(timeLabel(position), color = Color(0xFFE8D3D8), fontSize = 10.sp)
+                Text(timeLabel(position), color = Color(0xFFE8D3D8), fontSize = 9.sp)
                 Text(timeLabel(duration), color = Color(0xFFE8D3D8), fontSize = 10.sp)
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceEvenly) {
@@ -711,16 +711,16 @@ class MainActivity : ComponentActivity() {
                     },
                     shape = CircleShape,
                     contentPadding = PaddingValues(0.dp),
-                    modifier = Modifier.size(62.dp),
+                    modifier = Modifier.size(44.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE6A0B2), disabledContainerColor = Color(0xFFE6A0B2).copy(alpha=.45f))
-                ) { Text(if (playing) "Ⅱ" else "▶", color = Color(0xFF211321), fontSize=25.sp) }
+                ) { Text(if (playing) "Ⅱ" else "▶", color = Color(0xFF211321), fontSize=18.sp) }
                 TextButton(
                     enabled = prepared,
                     onClick = { try { player?.seekTo((position + 10000).coerceAtMost(duration)) } catch (_: Exception) {} }
                 ) { Text("10 ↷", color = Color(0xFFE8D3D8), fontSize=12.sp) }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("VOL", color = Color(0xFFF0C6A5), fontSize = 9.sp, letterSpacing = 1.5.sp)
+                Text("VOL", color = Color(0xFFF0C6A5), fontSize = 8.sp, letterSpacing = 1.sp)
                 Slider(
                     value = volume,
                     onValueChange = {
