@@ -955,7 +955,7 @@ private fun GoogleAuthScreen(busy:Boolean,status:String,onSignIn:()->Unit) {
     val pulse by motion.animateFloat(.92f,1.06f,infiniteRepeatable(tween(2100),RepeatMode.Reverse),label="auth-pulse")
     Box(Modifier.fillMaxSize()) {
         Image(
-            painter = painterResource(id = R.drawable.universe_splash),
+            painter = painterResource(id = R.drawable.universe_auth_bg),
             contentDescription = null,
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop
