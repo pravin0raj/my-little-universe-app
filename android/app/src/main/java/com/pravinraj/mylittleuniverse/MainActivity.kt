@@ -792,11 +792,7 @@ class MainActivity : ComponentActivity() {
                     ) {
                         Surface(color = Color(0x66000000), shape = CircleShape, border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = .22f))) {
                             IconButton(onClick = { switchScreen() }, modifier = Modifier.size(42.dp)) {
-                                Icon(
-                                    imageVector = if (expanded) androidx.compose.material.icons.Icons.Default.FullscreenExit else androidx.compose.material.icons.Icons.Default.Fullscreen,
-                                    contentDescription = if (expanded) "Exit full screen" else "Full screen",
-                                    tint = Color.White
-                                )
+                                Text(if (expanded) "⤢" else "⛶", color = Color.White, fontSize = 23.sp)
                             }
                         }
                     }
@@ -810,7 +806,7 @@ class MainActivity : ComponentActivity() {
                                 position = ((player?.currentPosition ?: position) - 10000).coerceAtLeast(0)
                                 try { player?.seekTo(position) } catch (_: Exception) {}
                             }, modifier = Modifier.size(if (expanded) 54.dp else 42.dp)) {
-                                Icon(androidx.compose.material.icons.Icons.Default.Replay10, contentDescription = "Back 10 seconds", tint = Color.White)
+                                Text("↶ 10", color = Color.White, fontSize = 13.sp)
                             }
                         }
                         Surface(
@@ -825,12 +821,7 @@ class MainActivity : ComponentActivity() {
                                     controlsVisible = true
                                 } catch (_: Exception) {}
                             }, modifier = Modifier.size(if (expanded) 82.dp else 66.dp)) {
-                                Icon(
-                                    imageVector = if (playing) androidx.compose.material.icons.Icons.Default.Pause else androidx.compose.material.icons.Icons.Default.PlayArrow,
-                                    contentDescription = if (playing) "Pause" else "Play",
-                                    tint = Color.White,
-                                    modifier = Modifier.size(if (expanded) 44.dp else 36.dp)
-                                )
+                                Text(if (playing) "Ⅱ" else "▶", color = Color.White, fontSize = if (expanded) 34.sp else 28.sp)
                             }
                         }
                         Surface(color = Color(0x66000000), shape = CircleShape, border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = .28f))) {
@@ -838,7 +829,7 @@ class MainActivity : ComponentActivity() {
                                 position = ((player?.currentPosition ?: position) + 10000).coerceAtMost(duration)
                                 try { player?.seekTo(position) } catch (_: Exception) {}
                             }, modifier = Modifier.size(if (expanded) 54.dp else 42.dp)) {
-                                Icon(androidx.compose.material.icons.Icons.Default.Forward10, contentDescription = "Forward 10 seconds", tint = Color.White)
+                                Text("10 ↷", color = Color.White, fontSize = 13.sp)
                             }
                         }
                     }
