@@ -705,6 +705,17 @@ class MainActivity : ComponentActivity() {
                     },
                     modifier = Modifier.fillMaxSize()
                 )
+                // VideoView consumes touch events on some Android devices.
+                // Place a transparent Compose hit target above it while controls
+                // are hidden, so one tap reliably brings the controls back.
+                if (prepared && !controlsVisible) {
+                    Box(
+                        Modifier.fillMaxSize().clickable(
+                            indication = null,
+                            interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+                        ) { controlsVisible = true }
+                    )
+                }
                 if (prepared && controlsVisible) {
                     Column(
                         Modifier.align(Alignment.BottomCenter).fillMaxWidth()
