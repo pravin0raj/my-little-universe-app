@@ -118,6 +118,7 @@ class MainActivity : ComponentActivity() {
         var screen by remember { mutableStateOf("home") }
         var selected by remember { mutableStateOf<CollectionInfo?>(null) }
         var memories by remember { mutableStateOf<List<MemoryItem>>(emptyList()) }
+        var memoriesLoaded by remember { mutableStateOf(false) }
         var status by remember { mutableStateOf("Your memories, together in one place.") }
         var busy by remember { mutableStateOf(false) }
         var editorOpen by remember { mutableStateOf(false) }
@@ -146,6 +147,7 @@ class MainActivity : ComponentActivity() {
         suspend fun loadMemories() {
             val t = token ?: return
             busy = true
+            status = "Loading your memories from Google Drive…"
             try {
                 val result = apiGet("/api/memories", t)
                 val array = result.optJSONArray("memories")
@@ -161,8 +163,10 @@ class MainActivity : ComponentActivity() {
                     )
                 }
                 memories = loaded
+                memoriesLoaded = true
                 status = if (result.has("error")) "Drive needs to be connected by the admin." else "Private Google Drive · ${loaded.size} memories"
             } catch (e: Exception) {
+                memoriesLoaded = false
                 status = e.message ?: "Could not load memories."
             } finally { busy = false }
         }
@@ -370,7 +374,8 @@ class MainActivity : ComponentActivity() {
                                 items(collections.size) { index ->
                                     val c = collections[index]
                                     val count = memories.count { it.cat == c.id }
-                                    CollectionCard(c, count) { selected = c; screen = "collection" }
+                                    val countLabel = if (memoriesLoaded) "$count items" else if (busy) "Loading memories…" else "Tap to retry"
+                                    CollectionCard(c, countLabel) { selected = c; screen = "collection" }
                                 }
                             }
                         }
@@ -1030,7 +1035,7 @@ class MainActivity : ComponentActivity() {
     }
 
     @Composable
-    private fun CollectionCard(c: CollectionInfo, count: Int, onClick: () -> Unit) {
+    private fun CollectionCard(c: CollectionInfo, countLabel: String, onClick: () -> Unit) {
         val accent = when (c.id) {
             "photos" -> Color(0xFF62DFFF)
             "songs" -> Color(0xFFB78BFF)
@@ -1084,7 +1089,7 @@ class MainActivity : ComponentActivity() {
                         overflow = TextOverflow.Ellipsis
                     )
                     Spacer(Modifier.height(7.dp))
-                    Text("$count items", color = Color(0xFFFFD36A), fontSize = 10.sp)
+                    Text(countLabel, color = if (countLabel.startsWith("Loading")) Color(0xFFB8DFFF) else Color(0xFFFFD36A), fontSize = 10.sp)
                 }
             }
         }
