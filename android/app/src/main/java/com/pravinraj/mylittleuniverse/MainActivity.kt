@@ -508,14 +508,14 @@ class MainActivity : ComponentActivity() {
             error = ""
             try {
                 localFile = withContext(Dispatchers.IO) {
+                    val safeName = (item.filename ?: id).replace(Regex("[^A-Za-z0-9._-]"), "_")
+                    val out = File(cacheDir, "preview_" + id + "_" + safeName)
+                    // Check cache before making any network request.
+                    if (out.exists() && out.length() > 0L) return@withContext out
                     val request = Request.Builder().url("$API/api/file/" + Uri.encode(id)).header("Authorization", "Bearer " + bearer).get().build()
                     http.newCall(request).execute().use { response ->
                         if (!response.isSuccessful) throw IOException("Server returned " + response.code + ": " + response.message)
                         val body = response.body ?: throw IOException("The server returned an empty file.")
-                        val safeName = (item.filename ?: id).replace(Regex("[^A-Za-z0-9._-]"), "_")
-                        val out = File(cacheDir, "preview_" + id + "_" + safeName)
-                        // Reuse a previously downloaded preview instead of fetching it again.
-                        if (out.exists() && out.length() > 0L) return@withContext out
                         val temp = File(cacheDir, "preview_" + id + "_" + safeName + ".tmp")
                         try {
                             body.byteStream().use { input -> temp.outputStream().use { output -> input.copyTo(output) } }
