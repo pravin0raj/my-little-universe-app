@@ -70,3 +70,5 @@ jobs:
 # Build compact embedded audio player.
 
 # Build Android APK with dark premium gold audio player.
+
+# Rebuild after video and image viewer layout updates.
