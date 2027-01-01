@@ -854,7 +854,9 @@ class MainActivity : ComponentActivity() {
         Surface(color = Color(0xFF63354D).copy(alpha=.62f), shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(item.date, color = Gold, fontSize = 10.sp, letterSpacing = 1.sp)
-                Text(item.title, color = Cream, fontSize = 19.sp, fontWeight = FontWeight.Medium, modifier = Modifier.fillMaxWidth().padding(top=5.dp))
+                if (item.fileId == null) {
+                    Text(item.title, color = Cream, fontSize = 19.sp, fontWeight = FontWeight.Medium, modifier = Modifier.fillMaxWidth().padding(top=5.dp))
+                }
                 if (item.note.isNotBlank()) Text(item.note, color = Color(0xFFE0B5BD), fontSize = 13.sp, maxLines=3, overflow=TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth().padding(top=5.dp))
                 if (item.fileId != null) { MediaPreview(item, bearer) }
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
