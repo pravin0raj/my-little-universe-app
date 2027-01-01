@@ -700,82 +700,66 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-        @Composable
+            @Composable
     private fun VideoPreviewPlayer(file: File) {
         var fullScreen by remember(file.absolutePath) { mutableStateOf(false) }
-        var inlineVideoView by remember(file.absolutePath) { mutableStateOf<VideoView?>(null) }
-        var fullScreenVideoView by remember(file.absolutePath) { mutableStateOf<VideoView?>(null) }
-        val activeVideoView = if (fullScreen) fullScreenVideoView ?: inlineVideoView else inlineVideoView
+        var inlineView by remember(file.absolutePath) { mutableStateOf<VideoView?>(null) }
+        var expandedView by remember(file.absolutePath) { mutableStateOf<VideoView?>(null) }
+        val player = if (fullScreen) expandedView ?: inlineView else inlineView
         var prepared by remember(file.absolutePath) { mutableStateOf(false) }
         var playing by remember(file.absolutePath) { mutableStateOf(false) }
         var controlsVisible by remember(file.absolutePath) { mutableStateOf(true) }
         var duration by remember(file.absolutePath) { mutableIntStateOf(0) }
         var position by remember(file.absolutePath) { mutableIntStateOf(0) }
-        val accent = Color(0xFFB66CFF)
-        val accentGlow = Color(0xFFD6A4FF)
+        var scrubbing by remember(file.absolutePath) { mutableStateOf(false) }
+        val violet = Color(0xFFB77BFF)
+        val pink = Color(0xFFFF78C8)
 
         DisposableEffect(file.absolutePath) {
-            onDispose {
-                try { inlineVideoView?.stopPlayback(); fullScreenVideoView?.stopPlayback() }
-                catch (_: Exception) {}
-            }
+            onDispose { try { inlineView?.stopPlayback(); expandedView?.stopPlayback() } catch (_: Exception) {} }
         }
-        LaunchedEffect(prepared, playing, fullScreen) {
-            while (prepared && playing) {
-                try { position = activeVideoView?.currentPosition ?: position }
-                catch (_: Exception) {}
-                delay(250)
+        LaunchedEffect(prepared, playing, fullScreen, scrubbing) {
+            while (prepared && playing && !scrubbing) {
+                try { position = player?.currentPosition ?: position } catch (_: Exception) {}
+                delay(200)
             }
         }
         LaunchedEffect(playing, controlsVisible) {
-            if (playing && controlsVisible) {
-                delay(1400)
-                controlsVisible = false
-            }
+            if (playing && controlsVisible) { delay(1800); controlsVisible = false }
         }
-        LaunchedEffect(fullScreen) {
-            if (!fullScreen && prepared) {
-                delay(250)
-                try {
-                    inlineVideoView?.seekTo(position)
-                    if (playing) inlineVideoView?.start()
-                } catch (_: Exception) {}
-            }
+        fun formatTime(ms: Int): String {
+            val sec = (ms / 1000).coerceAtLeast(0)
+            return "%02d:%02d".format(sec / 60, sec % 60)
         }
-        fun clock(ms: Int): String {
-            val seconds = (ms / 1000).coerceAtLeast(0)
-            return "%02d:%02d".format(seconds / 60, seconds % 60)
-        }
-        fun toggleFullScreen() {
+        fun switchScreen() {
             if (fullScreen) {
-                position = fullScreenVideoView?.currentPosition ?: position
-                try { fullScreenVideoView?.pause() } catch (_: Exception) {}
+                position = expandedView?.currentPosition ?: position
+                try { expandedView?.pause() } catch (_: Exception) {}
                 fullScreen = false
             } else {
-                position = inlineVideoView?.currentPosition ?: position
-                try { inlineVideoView?.pause() } catch (_: Exception) {}
+                position = inlineView?.currentPosition ?: position
+                try { inlineView?.pause() } catch (_: Exception) {}
                 fullScreen = true
             }
             controlsVisible = true
         }
         @Composable
-        fun PlayerSurface(expanded: Boolean) {
+        fun SurfacePlayer(expanded: Boolean) {
             Box(
                 Modifier.fillMaxWidth()
                     .then(if (expanded) Modifier.fillMaxHeight() else Modifier.aspectRatio(16f / 9f))
-                    .background(Color.Black, RoundedCornerShape(if (expanded) 0.dp else 16.dp))
-                    .clip(RoundedCornerShape(if (expanded) 0.dp else 16.dp))
+                    .clip(RoundedCornerShape(if (expanded) 0.dp else 18.dp))
+                    .background(Color.Black)
             ) {
                 AndroidView(
                     factory = { context ->
                         VideoView(context).apply {
                             setVideoPath(file.absolutePath)
-                            setOnPreparedListener { media ->
-                                media.isLooping = false
-                                duration = media.duration.coerceAtLeast(0)
+                            setOnPreparedListener { mp ->
+                                duration = mp.duration.coerceAtLeast(1)
                                 if (expanded) {
-                                    media.seekTo(position.coerceIn(0, duration))
-                                    if (playing) media.start()
+                                    mp.seekTo(position.coerceIn(0, duration))
+                                    if (playing) mp.start()
                                 }
                                 prepared = true
                             }
@@ -784,13 +768,11 @@ class MainActivity : ComponentActivity() {
                                 if (event.action == android.view.MotionEvent.ACTION_DOWN) controlsVisible = true
                                 false
                             }
-                            if (expanded) fullScreenVideoView = this else inlineVideoView = this
+                            if (expanded) expandedView = this else inlineView = this
                         }
                     },
                     modifier = Modifier.fillMaxSize()
                 )
-
-                // VideoView can consume taps; this transparent layer restores controls.
                 if (prepared && !controlsVisible) {
                     Box(
                         Modifier.fillMaxSize().clickable(
@@ -799,128 +781,105 @@ class MainActivity : ComponentActivity() {
                         ) { controlsVisible = true }
                     )
                 }
-
                 if (prepared && controlsVisible) {
-                    // Cinematic top bar.
+                    // Cinematic controls: no native-looking status labels or text buttons.
+                    Box(Modifier.fillMaxSize().background(Color(0x18000000)))
                     Row(
-                        Modifier.align(Alignment.TopCenter).fillMaxWidth()
-                            .background(Brush.verticalGradient(listOf(Color(0x99000000), Color.Transparent)))
+                        Modifier.align(Alignment.TopEnd)
                             .then(if (expanded) Modifier.statusBarsPadding() else Modifier)
-                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                            .padding(14.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        if (expanded) {
-                            TextButton(onClick = { toggleFullScreen() }, contentPadding = PaddingValues(horizontal = 8.dp)) {
-                                Text("‹", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Light)
+                        Surface(color = Color(0x66000000), shape = CircleShape, border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = .22f))) {
+                            IconButton(onClick = { switchScreen() }, modifier = Modifier.size(42.dp)) {
+                                Icon(
+                                    imageVector = if (expanded) androidx.compose.material.icons.Icons.Default.FullscreenExit else androidx.compose.material.icons.Icons.Default.Fullscreen,
+                                    contentDescription = if (expanded) "Exit full screen" else "Full screen",
+                                    tint = Color.White
+                                )
                             }
-                        } else {
-                            Text("▶", color = Color.White.copy(alpha = .8f), fontSize = 15.sp)
-                        }
-                        Spacer(Modifier.weight(1f))
-                        TextButton(onClick = { toggleFullScreen() }, contentPadding = PaddingValues(8.dp)) {
-                            Text(if (expanded) "⤢" else "⛶", color = Color.White, fontSize = 25.sp)
                         }
                     }
-
-                    // Large central transport controls.
                     Row(
-                        Modifier.align(Alignment.Center).fillMaxWidth(),
-                        horizontalArrangement = Arrangement.Center,
+                        Modifier.align(Alignment.Center),
+                        horizontalArrangement = Arrangement.spacedBy(if (expanded) 30.dp else 22.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        TextButton(
-                            onClick = {
-                                val next = ((activeVideoView?.currentPosition ?: position) - 10000).coerceAtLeast(0)
-                                position = next
-                                try { activeVideoView?.seekTo(next) } catch (_: Exception) {}
-                            },
-                            contentPadding = PaddingValues(12.dp)
-                        ) { Text("↶\n10", color = Color.White, fontSize = 15.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center, lineHeight = 17.sp) }
-
-                        Spacer(Modifier.width(18.dp))
-                        Button(
-                            onClick = {
-                                try {
-                                    val view = activeVideoView
-                                    if (view != null) {
-                                        if (view.isPlaying) { view.pause(); playing = false }
-                                        else {
-                                            if (position >= duration && duration > 0) view.seekTo(0)
-                                            view.start(); playing = true
-                                        }
-                                        controlsVisible = true
-                                    }
-                                } catch (_: Exception) {}
-                            },
-                            shape = CircleShape,
-                            contentPadding = PaddingValues(0.dp),
-                            modifier = Modifier.size(if (expanded) 76.dp else 60.dp)
-                                .border(1.5.dp, accentGlow.copy(alpha = .85f), CircleShape),
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0x55000000))
-                        ) {
-                            Text(if (playing) "Ⅱ" else "▶", color = Color.White, fontSize = 27.sp)
+                        Surface(color = Color(0x66000000), shape = CircleShape, border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = .28f))) {
+                            IconButton(onClick = {
+                                position = ((player?.currentPosition ?: position) - 10000).coerceAtLeast(0)
+                                try { player?.seekTo(position) } catch (_: Exception) {}
+                            }, modifier = Modifier.size(if (expanded) 54.dp else 42.dp)) {
+                                Icon(androidx.compose.material.icons.Icons.Default.Replay10, contentDescription = "Back 10 seconds", tint = Color.White)
+                            }
                         }
-                        Spacer(Modifier.width(18.dp))
-                        TextButton(
-                            onClick = {
-                                val next = ((activeVideoView?.currentPosition ?: position) + 10000).coerceAtMost(duration)
-                                position = next
-                                try { activeVideoView?.seekTo(next) } catch (_: Exception) {}
-                            },
-                            contentPadding = PaddingValues(12.dp)
-                        ) { Text("10\n↷", color = Color.White, fontSize = 15.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center, lineHeight = 17.sp) }
+                        Surface(
+                            color = Color(0x55201038),
+                            shape = CircleShape,
+                            border = androidx.compose.foundation.BorderStroke(1.5.dp, violet.copy(alpha = .95f))
+                        ) {
+                            IconButton(onClick = {
+                                try {
+                                    if (player?.isPlaying == true) { player?.pause(); playing = false }
+                                    else { if (position >= duration) player?.seekTo(0); player?.start(); playing = true }
+                                    controlsVisible = true
+                                } catch (_: Exception) {}
+                            }, modifier = Modifier.size(if (expanded) 82.dp else 66.dp)) {
+                                Icon(
+                                    imageVector = if (playing) androidx.compose.material.icons.Icons.Default.Pause else androidx.compose.material.icons.Icons.Default.PlayArrow,
+                                    contentDescription = if (playing) "Pause" else "Play",
+                                    tint = Color.White,
+                                    modifier = Modifier.size(if (expanded) 44.dp else 36.dp)
+                                )
+                            }
+                        }
+                        Surface(color = Color(0x66000000), shape = CircleShape, border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = .28f))) {
+                            IconButton(onClick = {
+                                position = ((player?.currentPosition ?: position) + 10000).coerceAtMost(duration)
+                                try { player?.seekTo(position) } catch (_: Exception) {}
+                            }, modifier = Modifier.size(if (expanded) 54.dp else 42.dp)) {
+                                Icon(androidx.compose.material.icons.Icons.Default.Forward10, contentDescription = "Forward 10 seconds", tint = Color.White)
+                            }
+                        }
                     }
-
-                    // Bottom gradient and timeline, kept above Android navigation controls.
                     Column(
                         Modifier.align(Alignment.BottomCenter).fillMaxWidth()
-                            .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xCC000000))))
+                            .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xE6000000))))
                             .then(if (expanded) Modifier.navigationBarsPadding() else Modifier)
-                            .padding(horizontal = if (expanded) 20.dp else 10.dp, vertical = 12.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                            .padding(horizontal = if (expanded) 24.dp else 14.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(3.dp)
                     ) {
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Text(clock(position), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(formatTime(position), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                             Slider(
                                 value = position.toFloat().coerceIn(0f, duration.coerceAtLeast(1).toFloat()),
-                                onValueChange = {
-                                    position = it.toInt()
-                                    try { activeVideoView?.seekTo(position) } catch (_: Exception) {}
-                                },
+                                onValueChange = { scrubbing = true; position = it.toInt() },
+                                onValueChangeFinished = { try { player?.seekTo(position) } catch (_: Exception) {}; scrubbing = false },
                                 valueRange = 0f..duration.coerceAtLeast(1).toFloat(),
-                                modifier = Modifier.weight(1f).height(30.dp).padding(horizontal = 8.dp),
+                                modifier = Modifier.weight(1f).height(30.dp).padding(horizontal = 9.dp),
                                 colors = SliderDefaults.colors(
                                     thumbColor = Color.White,
-                                    activeTrackColor = accent,
-                                    inactiveTrackColor = Color(0x99FFFFFF)
+                                    activeTrackColor = pink,
+                                    inactiveTrackColor = Color.White.copy(alpha = .35f)
                                 )
                             )
-                            Text(clock(duration), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                            Text(formatTime(duration), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                         }
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Text("▶", color = Color.White.copy(alpha = .85f), fontSize = 12.sp)
-                            Spacer(Modifier.width(8.dp))
-                            Text(if (playing) "Playing" else "Paused", color = Color.White.copy(alpha = .8f), fontSize = 11.sp)
-                            Spacer(Modifier.weight(1f))
-                            TextButton(onClick = { toggleFullScreen() }, contentPadding = PaddingValues(horizontal = 8.dp)) {
-                                Text(if (expanded) "EXIT FULL SCREEN  ⤢" else "FULL SCREEN  ⛶", color = Color.White, fontSize = 10.sp, letterSpacing = 1.sp)
-                            }
-                        }
+                        Box(Modifier.fillMaxWidth().height(2.dp).background(violet.copy(alpha = .6f), RoundedCornerShape(2.dp)))
                     }
                 } else if (!prepared) {
-                    CircularProgressIndicator(color = accentGlow, modifier = Modifier.align(Alignment.Center).size(30.dp))
+                    CircularProgressIndicator(color = violet, modifier = Modifier.align(Alignment.Center).size(30.dp))
                 }
             }
         }
-
-        PlayerSurface(false)
+        SurfacePlayer(false)
         if (fullScreen) {
             Dialog(
-                onDismissRequest = { toggleFullScreen() },
+                onDismissRequest = { switchScreen() },
                 properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
             ) {
                 Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
-                    PlayerSurface(true)
+                    SurfacePlayer(true)
                 }
             }
         }
