@@ -514,8 +514,21 @@ class MainActivity : ComponentActivity() {
                         val body = response.body ?: throw IOException("The server returned an empty file.")
                         val safeName = (item.filename ?: id).replace(Regex("[^A-Za-z0-9._-]"), "_")
                         val out = File(cacheDir, "preview_" + id + "_" + safeName)
-                        body.byteStream().use { input -> out.outputStream().use { output -> input.copyTo(output) } }
-                        if (!out.exists() || out.length() == 0L) throw IOException("Downloaded file is empty.")
+                        // Reuse a previously downloaded preview instead of fetching it again.
+                        if (out.exists() && out.length() > 0L) return@withContext out
+                        val temp = File(cacheDir, "preview_" + id + "_" + safeName + ".tmp")
+                        try {
+                            body.byteStream().use { input -> temp.outputStream().use { output -> input.copyTo(output) } }
+                            if (!temp.exists() || temp.length() == 0L) throw IOException("Downloaded file is empty.")
+                            if (out.exists()) out.delete()
+                            if (!temp.renameTo(out)) {
+                                temp.copyTo(out, overwrite = true)
+                                temp.delete()
+                            }
+                        } catch (e: Exception) {
+                            temp.delete()
+                            throw e
+                        }
                         out
                     }
                 }
