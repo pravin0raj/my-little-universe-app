@@ -66,3 +66,5 @@ jobs:
           retention-days: 30
 
 # Rebuild APK with compact media previews.
+
+# Build compact embedded audio player.
