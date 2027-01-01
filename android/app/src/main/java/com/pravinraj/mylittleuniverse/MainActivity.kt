@@ -52,6 +52,7 @@ import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
@@ -577,36 +578,129 @@ class MainActivity : ComponentActivity() {
         var player by remember(file.absolutePath) { mutableStateOf<android.media.MediaPlayer?>(null) }
         var prepared by remember(file.absolutePath) { mutableStateOf(false) }
         var playing by remember(file.absolutePath) { mutableStateOf(false) }
+        var position by remember(file.absolutePath) { mutableIntStateOf(0) }
+        var duration by remember(file.absolutePath) { mutableIntStateOf(0) }
+        var volume by remember(file.absolutePath) { mutableFloatStateOf(0.82f) }
         var error by remember(file.absolutePath) { mutableStateOf("") }
+        val artworkIndex = remember(file.absolutePath) { (file.name.hashCode().toLong().ushr(1) % 4).toInt() }
+        val artworkBrush = when (artworkIndex) {
+            0 -> Brush.linearGradient(listOf(Color(0xFF6A3B58), Color(0xFF2B172B), Color(0xFFB8758E)))
+            1 -> Brush.linearGradient(listOf(Color(0xFF72506A), Color(0xFF342039), Color(0xFFD29B86)))
+            2 -> Brush.linearGradient(listOf(Color(0xFF8B536B), Color(0xFF28182E), Color(0xFFB88B9B)))
+            else -> Brush.linearGradient(listOf(Color(0xFF57415F), Color(0xFF241526), Color(0xFFC18C9C)))
+        }
         DisposableEffect(file.absolutePath) {
             val mediaPlayer = android.media.MediaPlayer()
             player = mediaPlayer
             try {
                 mediaPlayer.setDataSource(file.absolutePath)
-                mediaPlayer.setOnPreparedListener { prepared = true }
-                mediaPlayer.setOnCompletionListener { playing = false; it.seekTo(0) }
-                mediaPlayer.setOnErrorListener { _, _, _ -> error = "Audio playback failed."; playing = false; true }
+                mediaPlayer.setOnPreparedListener {
+                    duration = it.duration.coerceAtLeast(0)
+                    prepared = true
+                    it.setVolume(volume, volume)
+                }
+                mediaPlayer.setOnCompletionListener {
+                    playing = false
+                    position = duration
+                }
+                mediaPlayer.setOnErrorListener { _, _, _ ->
+                    error = "Audio playback failed. This format may not be supported."
+                    playing = false
+                    true
+                }
                 mediaPlayer.prepareAsync()
-            } catch (e: Exception) { error = e.message ?: "Audio playback failed." }
+            } catch (e: Exception) {
+                error = e.message ?: "Audio playback failed."
+            }
             onDispose {
                 try { mediaPlayer.release() } catch (_: Exception) {}
                 player = null
             }
         }
-        Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically, horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-            Button(
-                enabled = prepared && error.isBlank(),
-                onClick = {
-                    val p = player ?: return@Button
-                    if (playing) { p.pause(); playing = false }
-                    else { p.start(); playing = true }
-                },
-                colors = ButtonDefaults.buttonColors(containerColor=Color(0xFFB8758E))
-            ) { Text(if (playing) "Pause" else "Play", color=Ink) }
-            Text(
-                when { error.isNotBlank() -> error; prepared -> "Ready to play"; else -> "Preparing audio…" },
-                color=Color(0xFFE0B5BD), fontSize=11.sp, maxLines=2, overflow=TextOverflow.Ellipsis
-            )
+        LaunchedEffect(prepared, playing) {
+            while (prepared && playing) {
+                val p = player
+                if (p != null) {
+                    try { position = p.currentPosition.coerceIn(0, duration.coerceAtLeast(0)) } catch (_: Exception) {}
+                }
+                delay(400)
+            }
+        }
+        fun timeLabel(ms: Int): String {
+            val total = (ms / 1000).coerceAtLeast(0)
+            return "%d:%02d".format(total / 60, total % 60)
+        }
+        Column(
+            Modifier.fillMaxWidth().background(Color(0xFF1D1020), RoundedCornerShape(18.dp)).padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Box(
+                Modifier.fillMaxWidth().height(142.dp).background(artworkBrush, RoundedCornerShape(14.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                Text("✦", color = Cream, fontSize = 24.sp, modifier = Modifier.align(Alignment.TopStart).padding(14.dp))
+                Text("✦", color = Gold, fontSize = 20.sp, modifier = Modifier.align(Alignment.TopEnd).padding(16.dp))
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(if (artworkIndex % 2 == 0) "♡" else "♫", color = Rose, fontSize = 58.sp)
+                    Text("A MEMORY IN EVERY NOTE", color = Cream, fontSize = 9.sp, letterSpacing = 3.sp)
+                }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                Text("♫  ♫  ♫  ♫  ♫  ♫  ♫  ♫  ♫", color = Rose, fontSize = 16.sp, letterSpacing = 2.sp)
+            }
+            if (error.isNotBlank()) {
+                Text(error, color = Color(0xFFFFB4AB), fontSize = 12.sp)
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Button(
+                    enabled = prepared && error.isBlank(),
+                    onClick = {
+                        val p = player ?: return@Button
+                        try {
+                            if (playing) { p.pause(); playing = false }
+                            else {
+                                if (position >= duration && duration > 0) p.seekTo(0)
+                                p.start()
+                                playing = true
+                            }
+                        } catch (_: Exception) { error = "Unable to control audio playback." }
+                    },
+                    shape = CircleShape,
+                    contentPadding = PaddingValues(0.dp),
+                    modifier = Modifier.size(56.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Rose, disabledContainerColor = Rose.copy(alpha=.45f))
+                ) {
+                    Text(if (playing) "Ⅱ" else "▶", color = Ink, fontSize = 23.sp)
+                }
+                Column(Modifier.weight(1f)) {
+                    Slider(
+                        value = if (duration > 0) position.toFloat().coerceIn(0f, duration.toFloat()) else 0f,
+                        onValueChange = { value ->
+                            position = value.toInt()
+                            if (prepared) try { player?.seekTo(position) } catch (_: Exception) {}
+                        },
+                        valueRange = 0f..duration.coerceAtLeast(1).toFloat(),
+                        enabled = prepared,
+                        colors = SliderDefaults.colors(thumbColor = Rose, activeTrackColor = Rose, inactiveTrackColor = Color(0xFF806477))
+                    )
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(timeLabel(position), color = Cream, fontSize = 10.sp)
+                        Text(timeLabel(duration), color = Cream, fontSize = 10.sp)
+                    }
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("VOL", color = Gold, fontSize = 10.sp, letterSpacing = 1.sp)
+                Slider(
+                    value = volume,
+                    onValueChange = {
+                        volume = it
+                        try { player?.setVolume(it, it) } catch (_: Exception) {}
+                    },
+                    modifier = Modifier.weight(1f).padding(start = 8.dp),
+                    colors = SliderDefaults.colors(thumbColor = Rose, activeTrackColor = Rose, inactiveTrackColor = Color(0xFF806477))
+                )
+            }
         }
     }
 
