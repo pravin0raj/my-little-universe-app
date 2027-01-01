@@ -697,14 +697,14 @@ class MainActivity : ComponentActivity() {
                                 colors=ButtonDefaults.buttonColors(containerColor=neon)
                             ) { Text(if (playing) "Ⅱ" else "▶", color=Color.White, fontSize=17.sp) }
                             TextButton(onClick={
-                                try { val p=((videoView?.currentPosition ?: position)+10000).coerceAtMost(duration); videoView?.seekTo(p); position=p } catch (_:Exception) {}
+                                try { val p=((activeVideoView?.currentPosition ?: position)+10000).coerceAtMost(duration); activeVideoView?.seekTo(p); position=p } catch (_:Exception) {}
                             }) { Text("10 ↷", color=Color.White, fontSize=12.sp) }
                         }
                         Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically) {
                             Text(clock(position), color=Color.White, fontSize=10.sp)
                             Slider(
                                 value=position.toFloat().coerceIn(0f,duration.coerceAtLeast(1).toFloat()),
-                                onValueChange={ position=it.toInt(); try { videoView?.seekTo(position) } catch (_:Exception) {} },
+                                onValueChange={ position=it.toInt(); try { activeVideoView?.seekTo(position) } catch (_:Exception) {} },
                                 valueRange=0f..duration.coerceAtLeast(1).toFloat(),
                                 modifier=Modifier.weight(1f).height(18.dp),
                                 colors=SliderDefaults.colors(thumbColor=gold, activeTrackColor=neon, inactiveTrackColor=Color(0xFF79647A))
