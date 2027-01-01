@@ -99,8 +99,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = android.graphics.Color.rgb(48, 19, 34)
-        window.navigationBarColor = android.graphics.Color.rgb(25, 13, 23)
+        window.statusBarColor = android.graphics.Color.rgb(4, 14, 37)
+        window.navigationBarColor = android.graphics.Color.rgb(3, 9, 27)
         setContent { UniverseApp() }
     }
 
@@ -283,6 +283,15 @@ class MainActivity : ComponentActivity() {
             onPrimary = Ink, onSecondary = Ink, onBackground = Cream, onSurface = Cream
         )) {
             Box(Modifier.fillMaxSize()) {
+                if (token != null) {
+                    Image(
+                        painter = painterResource(id = R.drawable.universe_auth_bg),
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop
+                    )
+                    Box(Modifier.fillMaxSize().background(Color(0xB006102B)))
+                }
                 if (token == null && !hasEntered) {
                     ReferenceWelcomeScreen(onEnter = { hasEntered = true })
                 } else if (token == null) {
@@ -292,7 +301,7 @@ class MainActivity : ComponentActivity() {
                     Spacer(Modifier.height(12.dp))
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.weight(1f)) {
-                            Text("MY LITTLE UNIVERSE", color = Gold, fontSize = 10.sp, letterSpacing = 3.sp)
+                            Text("MY LITTLE UNIVERSE", color = Color(0xFFFFD36A), fontSize = 10.sp, letterSpacing = 3.sp, fontFamily = androidx.compose.ui.text.font.FontFamily.Cursive)
                             Text("♡", color = Cream, fontSize = 28.sp, fontWeight = FontWeight.Light)
                         }
                         if (token != null) TextButton(onClick = {
@@ -303,8 +312,8 @@ class MainActivity : ComponentActivity() {
                     when {
                         screen == "home" -> {
                             Spacer(Modifier.height(10.dp))
-                            Text("Memories with YOU ♡", color = Cream, fontSize = 31.sp, fontWeight = FontWeight.Medium)
-                            Text("A little place for everything we treasure.", color = Color(0xFFE0B5BD), fontSize = 14.sp)
+                            Text("Memories with YOU ♡", color = Color.White, fontSize = 31.sp, fontWeight = FontWeight.Medium, fontFamily = androidx.compose.ui.text.font.FontFamily.Cursive)
+                            Text("A little place for everything we treasure.", color = Color(0xFFD5EFFF), fontSize = 14.sp)
                             Spacer(Modifier.height(18.dp))
                             if (role == "admin") {
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
@@ -337,7 +346,7 @@ class MainActivity : ComponentActivity() {
                                 }
                                 Spacer(Modifier.height(10.dp))
                             }
-                            Surface(color = Color(0xFF2A1826).copy(alpha=.8f), shape = RoundedCornerShape(12.dp)) {
+                            Surface(color = Color(0xD9091B3B), shape = RoundedCornerShape(16.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x6646DFFF))) {
                                 Row(Modifier.fillMaxWidth().padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Column(Modifier.weight(1f)) {
                                         Text(displayName, color = Cream, fontWeight = FontWeight.Medium)
@@ -860,22 +869,23 @@ class MainActivity : ComponentActivity() {
     @Composable
     private fun CollectionCard(c: CollectionInfo, count: Int, onClick: () -> Unit) {
         Surface(
-            color = Color(0xFF63354D).copy(alpha=.72f),
+            color = Color(0xD90A2145),
             shape = RoundedCornerShape(20.dp),
+            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x6644DFFF)),
             modifier = Modifier.fillMaxWidth().clickable(onClick=onClick)
         ) {
             Row(Modifier.padding(17.dp), verticalAlignment = Alignment.CenterVertically) {
-                Surface(color = Color(0xFFB8758E).copy(alpha=.22f), shape = CircleShape, modifier = Modifier.size(54.dp)) {
+                Surface(color = Color(0xFF0E4770).copy(alpha=.72f), shape = CircleShape, modifier = Modifier.size(54.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x6644DFFF))) {
                     Box(contentAlignment = Alignment.Center) { Text(c.icon, color = Gold, fontSize = 27.sp) }
                 }
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(c.title, color = Cream, fontSize = 17.sp, fontWeight = FontWeight.Medium)
-                    Text(c.subtitle, color = Color(0xFFE0B5BD), fontSize = 12.sp)
+                    Text(c.title, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Medium, fontFamily = androidx.compose.ui.text.font.FontFamily.Cursive)
+                    Text(c.subtitle, color = Color(0xFFD4E8FA), fontSize = 12.sp)
                     Spacer(Modifier.height(5.dp))
-                    Text("$count memories", color = Gold, fontSize = 10.sp)
+                    Text("$count memories", color = Color(0xFFFFD36A), fontSize = 10.sp)
                 }
-                Text("›", color = Gold, fontSize = 28.sp)
+                Text("›", color = Color(0xFF65E6FF), fontSize = 28.sp)
             }
         }
     }
