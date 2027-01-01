@@ -594,6 +594,7 @@ class MainActivity : ComponentActivity() {
         var videoView by remember(file.absolutePath) { mutableStateOf<VideoView?>(null) }
         var prepared by remember(file.absolutePath) { mutableStateOf(false) }
         var playing by remember(file.absolutePath) { mutableStateOf(false) }
+        var controlsVisible by remember(file.absolutePath) { mutableStateOf(true) }
         var duration by remember(file.absolutePath) { mutableIntStateOf(0) }
         var position by remember(file.absolutePath) { mutableIntStateOf(0) }
         val neon = Color(0xFFE45BFF)
@@ -608,6 +609,12 @@ class MainActivity : ComponentActivity() {
                 delay(300)
             }
         }
+        LaunchedEffect(playing, controlsVisible) {
+            if (playing && controlsVisible) {
+                delay(1200)
+                controlsVisible = false
+            }
+        }
         fun clock(ms: Int): String {
             val sec = (ms / 1000).coerceAtLeast(0)
             return "%02d:%02d".format(sec / 60, sec % 60)
@@ -619,6 +626,7 @@ class MainActivity : ComponentActivity() {
                     .background(Color(0xFF09070D), RoundedCornerShape(if (expanded) 0.dp else 16.dp))
                     .border(if (expanded) 0.dp else 1.5.dp, Brush.linearGradient(listOf(neon, gold, neon)), RoundedCornerShape(if (expanded) 0.dp else 16.dp))
                     .padding(if (expanded) 0.dp else 3.dp)
+                    .clickable { controlsVisible = true }
             ) {
                 AndroidView(
                     factory = { context ->
@@ -635,7 +643,7 @@ class MainActivity : ComponentActivity() {
                     },
                     modifier = Modifier.fillMaxSize()
                 )
-                if (prepared) {
+                if (prepared && controlsVisible) {
                     Column(
                         Modifier.align(Alignment.BottomCenter).fillMaxWidth()
                             .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xE6000000))))
@@ -647,7 +655,7 @@ class MainActivity : ComponentActivity() {
                                 try { val p=(videoView?.currentPosition ?: position)-10000; videoView?.seekTo(p.coerceAtLeast(0)); position=p.coerceAtLeast(0) } catch (_:Exception) {}
                             }) { Text("↶ 10", color=Color.White, fontSize=12.sp) }
                             Button(
-                                onClick={ try { val v=videoView; if (v!=null) { if (v.isPlaying) { v.pause(); playing=false } else { v.start(); playing=true } } } catch (_:Exception) {} },
+                                onClick={ try { val v=videoView; if (v!=null) { if (v.isPlaying) { v.pause(); playing=false; controlsVisible=true } else { v.start(); playing=true; controlsVisible=true } } } catch (_:Exception) {} },
                                 shape=CircleShape, contentPadding=PaddingValues(0.dp), modifier=Modifier.size(42.dp),
                                 colors=ButtonDefaults.buttonColors(containerColor=neon)
                             ) { Text(if (playing) "Ⅱ" else "▶", color=Color.White, fontSize=17.sp) }
