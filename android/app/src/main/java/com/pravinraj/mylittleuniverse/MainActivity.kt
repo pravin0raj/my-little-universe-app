@@ -491,7 +491,7 @@ class MainActivity : ComponentActivity() {
         var localFile by remember(item.fileId) { mutableStateOf<File?>(null) }
         var loading by remember(item.fileId) { mutableStateOf(false) }
         var error by remember(item.fileId) { mutableStateOf("") }
-        var requested by remember(item.fileId) { mutableStateOf(false) }
+        var requested by remember(item.fileId) { mutableStateOf(true) }
         var bitmap by remember(item.fileId) { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
         val mime = item.mimeType.orEmpty().lowercase()
         val name = item.filename.orEmpty().lowercase()
@@ -539,9 +539,14 @@ class MainActivity : ComponentActivity() {
                 }
                 file == null -> {
                     Text(when { isImage -> "Photo"; isVideo -> "Video"; isAudio -> "Audio"; else -> "Attachment" }, color = Gold, fontSize = 13.sp)
-                    if (error.isNotBlank()) Text(error, color = Color(0xFFFFB4AB), fontSize = 11.sp, modifier = Modifier.padding(top=5.dp))
-                    Button(onClick = { requested = true; error = "" }, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB8758E))) {
-                        Text(if (error.isBlank()) "Load preview" else "Retry preview", color = Ink)
+                    if (error.isNotBlank()) {
+                        Text(error, color = Color(0xFFFFB4AB), fontSize = 11.sp, modifier = Modifier.padding(top=5.dp))
+                        Button(onClick = { requested = false; error = ""; requested = true }, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB8758E))) {
+                            Text("Retry preview", color = Ink)
+                        }
+                    } else {
+                        CircularProgressIndicator(color = Rose, modifier = Modifier.size(22.dp).padding(top=6.dp))
+                        Text("Preparing preview…", color = Color(0xFFE0B5BD), fontSize = 11.sp, modifier = Modifier.padding(top=6.dp))
                     }
                 }
                 isImage -> {
@@ -599,7 +604,7 @@ class MainActivity : ComponentActivity() {
                 colors = ButtonDefaults.buttonColors(containerColor=Color(0xFFB8758E))
             ) { Text(if (playing) "Pause" else "Play", color=Ink) }
             Text(
-                when { error.isNotBlank() -> error; prepared -> file.name; else -> "Preparing audio…" },
+                when { error.isNotBlank() -> error; prepared -> "Ready to play"; else -> "Preparing audio…" },
                 color=Color(0xFFE0B5BD), fontSize=11.sp, maxLines=2, overflow=TextOverflow.Ellipsis
             )
         }
