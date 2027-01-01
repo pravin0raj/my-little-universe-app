@@ -394,7 +394,7 @@ class MainActivity : ComponentActivity() {
                                 }
                             } else LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom=22.dp)) {
                                 items(list, key = { it.id }) { item ->
-                                    MemoryCard(item, role == "admin", token ?: "", onEdit = {
+                                    MemoryCard(item, role == "admin", token ?: "", list.filter { it.mimeType.orEmpty().startsWith("image/") || it.filename.orEmpty().lowercase().let { n -> n.endsWith(".jpg") || n.endsWith(".jpeg") || n.endsWith(".png") || n.endsWith(".webp") || n.endsWith(".gif") || n.endsWith(".bmp") } }, onEdit = {
                                         editing = item; title = item.title; date = item.date; note = item.note
                                         category = item.cat; pickedFile = null; pickedName = ""; editorOpen = true
                                     }, onDelete = { deleteMemory(item) }, onOpen = { activeMemory = item })
@@ -492,7 +492,7 @@ class MainActivity : ComponentActivity() {
     }
 
     @Composable
-    private fun MediaPreview(item: MemoryItem, bearer: String) {
+    private fun MediaPreview(item: MemoryItem, bearer: String, photoItems: List<MemoryItem>) {
         var localFile by remember(item.fileId) { mutableStateOf<File?>(null) }
         var loading by remember(item.fileId) { mutableStateOf(false) }
         var error by remember(item.fileId) { mutableStateOf("") }
@@ -569,7 +569,7 @@ class MainActivity : ComponentActivity() {
                 }
                 isImage -> {
                     val image = bitmap
-                    if (image != null) PhotoPreviewViewer(image, item.date, file)
+                    if (image != null) PhotoPreviewViewer(image, item.date, file, photoItems, bearer)
                     else Text("Image preview unavailable", color=Gold, fontSize=12.sp)
                 }
                 isVideo -> VideoPreviewPlayer(file)
@@ -580,50 +580,115 @@ class MainActivity : ComponentActivity() {
     }
 
     @Composable
-    private fun PhotoPreviewViewer(image: androidx.compose.ui.graphics.ImageBitmap, date: String, file: File) {
+    private fun PhotoPreviewViewer(image: androidx.compose.ui.graphics.ImageBitmap, date: String, file: File, photoItems: List<MemoryItem>, bearer: String) {
         var opened by remember(file.absolutePath) { mutableStateOf(false) }
         var zoom by remember(file.absolutePath) { mutableFloatStateOf(1f) }
-        val neon = Color(0xFFE45BFF)
-        val gold = Color(0xFFFFC83D)
-        Box(
-            Modifier.fillMaxWidth().aspectRatio(16f / 9f)
-                .background(Color(0xFF090610), RoundedCornerShape(15.dp))
-                .border(1.2.dp, Brush.linearGradient(listOf(neon, gold, neon)), RoundedCornerShape(15.dp))
-                .clickable { opened = true },
-            contentAlignment=Alignment.Center
-        ) {
-            Image(image, contentDescription="Open photo viewer", modifier=Modifier.fillMaxSize().padding(3.dp), contentScale=ContentScale.Fit)
-            Text("⛶", color=Color.White, fontSize=22.sp, modifier=Modifier.align(Alignment.BottomEnd).padding(10.dp))
+        var photos by remember(file.absolutePath) { mutableStateOf(listOf(image)) }
+        var currentIndex by remember(file.absolutePath) { mutableIntStateOf(0) }
+        var autoPlay by remember(file.absolutePath) { mutableStateOf(true) }
+        var secondsLeft by remember(file.absolutePath) { mutableIntStateOf(5) }
+        val accent = Color(0xFFB66CFF)
+        val pink = Color(0xFFFF62C9)
+        val validPhotos = remember(photoItems) { photoItems.filter { it.fileId != null } }
+
+        LaunchedEffect(file.absolutePath, validPhotos, bearer) {
+            val loaded = mutableListOf<androidx.compose.ui.graphics.ImageBitmap>()
+            for (item in validPhotos) {
+                try {
+                    val photoFile = withContext(Dispatchers.IO) {
+                        val id = item.fileId ?: return@withContext null
+                        val safeName = (item.filename ?: id).replace(Regex("[^A-Za-z0-9._-]"), "_")
+                        val out = File(cacheDir, "preview_" + id + "_" + safeName)
+                        if (out.exists() && out.length() > 0L) return@withContext out
+                        val request = Request.Builder().url("$API/api/file/" + Uri.encode(id)).header("Authorization", "Bearer " + bearer).get().build()
+                        http.newCall(request).execute().use { response ->
+                            if (!response.isSuccessful) throw IOException("Photo download failed (${response.code}).")
+                            val temp = File(cacheDir, "slideshow_" + id + ".tmp")
+                            response.body?.byteStream()?.use { input -> temp.outputStream().use { output -> input.copyTo(output) } }
+                                ?: throw IOException("Empty photo response.")
+                            if (!temp.exists() || temp.length() == 0L) throw IOException("Empty photo file.")
+                            if (out.exists()) out.delete()
+                            if (!temp.renameTo(out)) { temp.copyTo(out, overwrite = true); temp.delete() }
+                        }
+                        out
+                    }
+                    if (photoFile != null) {
+                        val decoded = withContext(Dispatchers.IO) { BitmapFactory.decodeFile(photoFile.absolutePath)?.asImageBitmap() }
+                        if (decoded != null) loaded.add(decoded)
+                    }
+                } catch (_: Exception) { }
+            }
+            if (loaded.isNotEmpty()) { photos = loaded; currentIndex = 0 }
+        }
+
+        LaunchedEffect(opened, autoPlay, currentIndex, photos.size) {
+            if (opened && autoPlay && photos.size > 1) {
+                secondsLeft = 5
+                repeat(5) { delay(1000); secondsLeft = 4 - it }
+                currentIndex = (currentIndex + 1) % photos.size
+                zoom = 1f
+            }
+        }
+        fun previousPhoto() { if (photos.isNotEmpty()) currentIndex = (currentIndex - 1 + photos.size) % photos.size; zoom = 1f }
+        fun nextPhoto() { if (photos.isNotEmpty()) currentIndex = (currentIndex + 1) % photos.size; zoom = 1f }
+
+        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(Color(0xFF090610), RoundedCornerShape(15.dp))
+            .border(1.2.dp, Brush.linearGradient(listOf(accent, pink, accent)), RoundedCornerShape(15.dp))
+            .clickable { opened = true }, contentAlignment = Alignment.Center) {
+            Image(image, contentDescription = "Open photo slideshow", modifier = Modifier.fillMaxSize().padding(3.dp), contentScale = ContentScale.Fit)
+            Text("⛶", color = Color.White, fontSize = 22.sp, modifier = Modifier.align(Alignment.BottomEnd).padding(10.dp))
         }
         if (opened) {
-            Dialog(onDismissRequest={ opened=false; zoom=1f }, properties=androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth=false)) {
-                Column(Modifier.fillMaxSize().background(Color(0xFF090610)).padding(horizontal=12.dp, vertical=18.dp)) {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically) {
-                        Box(Modifier.background(Color(0xFF21102B), RoundedCornerShape(24.dp)).border(1.dp, neon, RoundedCornerShape(24.dp)).padding(horizontal=15.dp, vertical=9.dp)) {
-                            Text(date, color=Color.White, fontSize=13.sp)
+            Dialog(onDismissRequest = { opened = false; zoom = 1f }, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+                Box(Modifier.fillMaxSize().background(Color(0xFF08051A))) {
+                    Image(photos.getOrElse(currentIndex) { image }, contentDescription = "Photo ${currentIndex + 1} of ${photos.size}",
+                        modifier = Modifier.fillMaxSize().graphicsLayer(scaleX = zoom, scaleY = zoom), contentScale = ContentScale.Fit)
+                    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x99060418), Color.Transparent, Color(0xCC05030D)))))
+                    Row(Modifier.align(Alignment.TopCenter).fillMaxWidth().statusBarsPadding().padding(horizontal = 18.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(onClick = { opened = false; zoom = 1f }) { Text("‹", color = Color.White, fontSize = 34.sp) }
+                        Spacer(Modifier.weight(1f))
+                        Surface(color = Color(0x99200C3D), shape = RoundedCornerShape(24.dp), border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = .7f))) {
+                            Text("♡  ${currentIndex + 1} / ${photos.size}", color = Color.White, fontSize = 14.sp, modifier = Modifier.padding(horizontal = 17.dp, vertical = 10.dp))
                         }
                         Spacer(Modifier.weight(1f))
-                        TextButton(onClick={ opened=false; zoom=1f }) { Text("✕", color=gold, fontSize=25.sp) }
+                        TextButton(onClick = { zoom = (zoom + .25f).coerceAtMost(4f) }) { Text("+", color = Color.White, fontSize = 25.sp) }
                     }
-                    Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment=Alignment.Center) {
-                        Image(
-                            image,
-                            contentDescription="Full screen photo",
-                            modifier=Modifier.fillMaxWidth().graphicsLayer(scaleX=zoom, scaleY=zoom),
-                            contentScale=ContentScale.Fit
-                        )
+                    if (photos.size > 1) Surface(Modifier.align(Alignment.TopEnd).padding(top = 86.dp, end = 16.dp),
+                        color = Color(0xAA190B35), shape = RoundedCornerShape(22.dp), border = androidx.compose.foundation.BorderStroke(1.dp, pink.copy(alpha = .65f))) {
+                        Row(Modifier.padding(horizontal = 14.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text("◷  Next photo in ", color = Color.White, fontSize = 12.sp)
+                            Text("${secondsLeft}s", color = pink, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        }
                     }
-                    Row(
-                        Modifier.fillMaxWidth().background(Color(0xE619071F), RoundedCornerShape(30.dp))
-                            .border(1.2.dp, Brush.horizontalGradient(listOf(neon, gold, neon)), RoundedCornerShape(30.dp))
-                            .padding(horizontal=8.dp, vertical=8.dp),
-                        horizontalArrangement=Arrangement.SpaceEvenly,
-                        verticalAlignment=Alignment.CenterVertically
-                    ) {
-                        TextButton(onClick={ zoom=(zoom-0.25f).coerceAtLeast(1f) }) { Text("−", color=Color.White, fontSize=25.sp) }
-                        Text(if (zoom==1f) "Fit" else (zoom*100).toInt().toString()+"%", color=Color.White, fontSize=12.sp)
-                        TextButton(onClick={ zoom=(zoom+0.25f).coerceAtMost(4f) }) { Text("+", color=Color.White, fontSize=25.sp) }
-                        TextButton(onClick={ zoom=1f }) { Text("Reset", color=gold, fontSize=12.sp) }
+                    Surface(Modifier.align(Alignment.CenterStart).padding(start = 12.dp), color = Color(0x77080018), shape = CircleShape) {
+                        TextButton(onClick = { previousPhoto() }) { Text("‹", color = Color.White, fontSize = 34.sp) }
+                    }
+                    Surface(Modifier.align(Alignment.CenterEnd).padding(end = 12.dp), color = Color(0x77080018), shape = CircleShape) {
+                        TextButton(onClick = { nextPhoto() }) { Text("›", color = Color.White, fontSize = 34.sp) }
+                    }
+                    Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding()
+                        .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xEE07030F))))
+                        .padding(horizontal = 22.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text("Our Little Universe", color = Color.White, fontSize = 19.sp, fontFamily = androidx.compose.ui.text.font.FontFamily.Cursive)
+                            Spacer(Modifier.weight(1f)); Text("♡", color = pink, fontSize = 25.sp)
+                        }
+                        Box(Modifier.fillMaxWidth().height(3.dp).background(Color.White.copy(alpha = .22f), RoundedCornerShape(4.dp))) {
+                            Box(Modifier.fillMaxWidth((currentIndex + 1).toFloat() / photos.size.coerceAtLeast(1)).fillMaxHeight()
+                                .background(Brush.horizontalGradient(listOf(pink, accent)), RoundedCornerShape(4.dp)))
+                        }
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                            TextButton(onClick = { autoPlay = !autoPlay; secondsLeft = 5 }) {
+                                Text(if (autoPlay) "Ⅱ  PAUSE" else "▶  AUTO PLAY", color = Color.White, fontSize = 12.sp, letterSpacing = 1.sp)
+                            }
+                            Surface(color = Color(0x99210B45), shape = RoundedCornerShape(30.dp), border = androidx.compose.foundation.BorderStroke(1.3.dp, pink)) {
+                                TextButton(onClick = { autoPlay = !autoPlay; secondsLeft = 5 }) {
+                                    Text(if (autoPlay) "Ⅱ  Auto Play" else "▶  Auto Play", color = Color.White, fontSize = 13.sp)
+                                }
+                            }
+                            TextButton(onClick = { zoom = 1f }) { Text("RESET", color = Color.White, fontSize = 11.sp) }
+                        }
                     }
                 }
             }
@@ -1026,7 +1091,7 @@ class MainActivity : ComponentActivity() {
     }
 
     @Composable
-    private fun MemoryCard(item: MemoryItem, admin: Boolean, bearer: String, onEdit: () -> Unit, onDelete: () -> Unit, onOpen: () -> Unit) {
+    private fun MemoryCard(item: MemoryItem, admin: Boolean, bearer: String, photoItems: List<MemoryItem>, onEdit: () -> Unit, onDelete: () -> Unit, onOpen: () -> Unit) {
         Surface(color = Color(0xFF63354D).copy(alpha=.62f), shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(item.date, color = Gold, fontSize = 10.sp, letterSpacing = 1.sp)
@@ -1034,7 +1099,7 @@ class MainActivity : ComponentActivity() {
                     Text(item.title, color = Cream, fontSize = 19.sp, fontWeight = FontWeight.Medium, modifier = Modifier.fillMaxWidth().padding(top=5.dp))
                 }
                 if (item.note.isNotBlank()) Text(item.note, color = Color(0xFFE0B5BD), fontSize = 13.sp, maxLines=3, overflow=TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth().padding(top=5.dp))
-                if (item.fileId != null) { MediaPreview(item, bearer) }
+                if (item.fileId != null) { MediaPreview(item, bearer, photoItems) }
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClick=onOpen) { Text("View details", color = Gold) }
                     Spacer(Modifier.weight(1f))
