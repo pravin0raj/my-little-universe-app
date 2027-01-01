@@ -15,6 +15,12 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -32,6 +38,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -97,6 +104,7 @@ class MainActivity : ComponentActivity() {
     private fun UniverseApp() {
         val scope = rememberCoroutineScope()
         var token by remember { mutableStateOf<String?>(null) }
+        var hasEntered by remember { mutableStateOf(false) }
         var displayName by remember { mutableStateOf("") }
         var email by remember { mutableStateOf("") }
         var role by remember { mutableStateOf("") }
@@ -271,6 +279,9 @@ class MainActivity : ComponentActivity() {
             onPrimary = Ink, onSecondary = Ink, onBackground = Cream, onSurface = Cream
         )) {
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF54283E), Plum, Ink)))) {
+                if (token == null && !hasEntered) {
+                    WelcomeScreen(onEnter = { hasEntered = true })
+                } else {
                 Column(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
                     Spacer(Modifier.height(12.dp))
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
@@ -388,6 +399,7 @@ class MainActivity : ComponentActivity() {
                     }
                     if (token != null && busy) LinearProgressIndicator(Modifier.fillMaxWidth().padding(bottom=4.dp), color = Rose)
                     if (token != null) Text(status, color = Color(0xFFB98F9E), fontSize = 10.sp, modifier = Modifier.padding(bottom=8.dp))
+                }
                 }
             }
 
@@ -573,5 +585,62 @@ class MainActivity : ComponentActivity() {
         return resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
             if (cursor.moveToFirst()) cursor.getString(0) else "selected-file"
         } ?: "selected-file"
+    }
+}
+
+
+@Composable
+private fun WelcomeScreen(onEnter: () -> Unit) {
+    val motion = rememberInfiniteTransition(label = "welcome-motion")
+    val glow by motion.animateFloat(
+        initialValue = 0.72f, targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(2200, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "welcome-glow"
+    )
+    val drift by motion.animateFloat(
+        initialValue = -10f, targetValue = 10f,
+        animationSpec = infiniteRepeatable(tween(3600, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "welcome-drift"
+    )
+    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF6A344E), Color(0xFF32182B), Ink)))) {
+        Box(Modifier.align(Alignment.TopStart).offset(x = (-70).dp, y = 90.dp).size(220.dp)
+            .graphicsLayer { alpha = 0.16f * glow }.background(Rose, CircleShape))
+        Box(Modifier.align(Alignment.BottomEnd).offset(x = 85.dp, y = 35.dp).size(250.dp)
+            .graphicsLayer { alpha = 0.12f * glow }.background(Gold, CircleShape))
+        Column(
+            modifier = Modifier.fillMaxSize().padding(horizontal = 30.dp, vertical = 34.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text("✧", color = Gold, fontSize = 22.sp, modifier = Modifier.graphicsLayer { translationY = drift })
+            Spacer(Modifier.height(20.dp))
+            Text("♡", color = Gold, fontSize = 68.sp, fontWeight = FontWeight.Light,
+                modifier = Modifier.graphicsLayer { scaleX = glow; scaleY = glow })
+            Spacer(Modifier.height(22.dp))
+            Text("A PLACE FOR", color = Color(0xFFE7C3CC), fontSize = 11.sp, letterSpacing = 5.sp)
+            Spacer(Modifier.height(9.dp))
+            Text("My Little", color = Cream, fontSize = 43.sp, fontWeight = FontWeight.Light)
+            Text("Universe", color = Cream, fontSize = 47.sp, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.height(18.dp))
+            Box(Modifier.width(54.dp).height(1.dp).background(Brush.horizontalGradient(listOf(Color.Transparent, Gold, Color.Transparent))))
+            Spacer(Modifier.height(20.dp))
+            Text(
+                "Every little moment. Every treasured memory.\nA universe that belongs to us.",
+                color = Color(0xFFE5C1CB), fontSize = 14.sp, lineHeight = 23.sp,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
+            Spacer(Modifier.height(48.dp))
+            Button(
+                onClick = onEnter,
+                modifier = Modifier.fillMaxWidth().height(58.dp).graphicsLayer { alpha = 0.94f + (glow - 0.72f) * 0.2f },
+                shape = RoundedCornerShape(18.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE6B9C7), contentColor = Ink),
+                elevation = ButtonDefaults.buttonElevation(defaultElevation = 8.dp, pressedElevation = 2.dp)
+            ) {
+                Text("ENTER MY UNIVERSE  ♡", fontSize = 13.sp, letterSpacing = 1.5.sp, fontWeight = FontWeight.SemiBold)
+            }
+            Spacer(Modifier.height(18.dp))
+            Text("A LITTLE WORLD, MADE OF US", color = Color(0xFFB98F9E), fontSize = 9.sp, letterSpacing = 2.2.sp)
+        }
     }
 }
