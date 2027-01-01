@@ -720,7 +720,14 @@ class MainActivity : ComponentActivity() {
                     Column(
                         Modifier.align(Alignment.BottomCenter).fillMaxWidth()
                             .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0x66000000))))
-                            .then(if (expanded) Modifier.navigationBarsPadding() else Modifier)
+                            .then(
+                                if (expanded) Modifier
+                                    .windowInsetsPadding(WindowInsets.navigationBars)
+                                    .windowInsetsPadding(WindowInsets.safeDrawing.only(
+                                        androidx.compose.foundation.layout.WindowInsetsSides.Bottom
+                                    ))
+                                else Modifier
+                            )
                             .padding(horizontal=10.dp, vertical=8.dp),
                         verticalArrangement=Arrangement.spacedBy(2.dp)
                     ) {
