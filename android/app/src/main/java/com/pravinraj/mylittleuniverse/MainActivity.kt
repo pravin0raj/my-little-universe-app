@@ -27,6 +27,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -356,8 +358,15 @@ class MainActivity : ComponentActivity() {
                                 }
                             }
                             Spacer(Modifier.height(14.dp))
-                            LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(bottom=22.dp)) {
-                                items(collections) { c ->
+                            LazyVerticalGrid(
+                                columns = GridCells.Fixed(2),
+                                modifier = Modifier.weight(1f),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp),
+                                contentPadding = PaddingValues(bottom = 22.dp)
+                            ) {
+                                items(collections.size) { index ->
+                                    val c = collections[index]
                                     val count = memories.count { it.cat == c.id }
                                     CollectionCard(c, count) { selected = c; screen = "collection" }
                                 }
@@ -875,24 +884,61 @@ class MainActivity : ComponentActivity() {
 
     @Composable
     private fun CollectionCard(c: CollectionInfo, count: Int, onClick: () -> Unit) {
+        val accent = when (c.id) {
+            "photos" -> Color(0xFF62DFFF)
+            "songs" -> Color(0xFFB78BFF)
+            "videos" -> Color(0xFFFF82D6)
+            "voice" -> Color(0xFFFFD36A)
+            "letters" -> Color(0xFFFF91B9)
+            else -> Color(0xFF8FE8D0)
+        }
         Surface(
-            color = Color(0xD90A2145),
-            shape = RoundedCornerShape(20.dp),
-            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x6644DFFF)),
-            modifier = Modifier.fillMaxWidth().clickable(onClick=onClick)
+            color = Color(0xD90A1740),
+            shape = RoundedCornerShape(22.dp),
+            border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = .68f)),
+            modifier = Modifier.fillMaxWidth().height(174.dp).clickable(onClick = onClick),
+            shadowElevation = 8.dp
         ) {
-            Row(Modifier.padding(17.dp), verticalAlignment = Alignment.CenterVertically) {
-                Surface(color = Color(0xFF0E4770).copy(alpha=.72f), shape = CircleShape, modifier = Modifier.size(54.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x6644DFFF))) {
-                    Box(contentAlignment = Alignment.Center) { Text(c.icon, color = Gold, fontSize = 27.sp) }
+            Box(Modifier.fillMaxSize().background(
+                Brush.linearGradient(listOf(accent.copy(alpha = .16f), Color(0x331B2C68), Color(0x22100932)))
+            ).padding(12.dp)) {
+                Text("↗", color = accent, fontSize = 18.sp, modifier = Modifier.align(Alignment.TopEnd))
+                Column(
+                    modifier = Modifier.fillMaxSize(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Surface(
+                        color = accent.copy(alpha = .16f),
+                        shape = RoundedCornerShape(17.dp),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = .55f)),
+                        modifier = Modifier.size(58.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(c.icon, color = accent, fontSize = 29.sp)
+                        }
+                    }
+                    Spacer(Modifier.height(9.dp))
+                    Text(
+                        c.title,
+                        color = Color.White,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        fontFamily = androidx.compose.ui.text.font.FontFamily.Cursive,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        c.subtitle,
+                        color = Color(0xFFD4E8FA),
+                        fontSize = 10.sp,
+                        maxLines = 2,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(Modifier.height(7.dp))
+                    Text("$count items", color = Color(0xFFFFD36A), fontSize = 10.sp)
                 }
-                Spacer(Modifier.width(14.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(c.title, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Medium, fontFamily = androidx.compose.ui.text.font.FontFamily.Cursive)
-                    Text(c.subtitle, color = Color(0xFFD4E8FA), fontSize = 12.sp)
-                    Spacer(Modifier.height(5.dp))
-                    Text("$count memories", color = Color(0xFFFFD36A), fontSize = 10.sp)
-                }
-                Text("›", color = Color(0xFF65E6FF), fontSize = 28.sp)
             }
         }
     }
