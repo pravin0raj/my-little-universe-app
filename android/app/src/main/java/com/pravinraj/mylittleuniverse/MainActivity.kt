@@ -642,11 +642,9 @@ class MainActivity : ComponentActivity() {
                 delay(300)
             }
         }
-        LaunchedEffect(playing, controlsVisible, fullScreen) {
-            // Keep controls available in full-screen mode; in inline mode,
-            // give the user more time before fading them out.
-            if (playing && controlsVisible && !fullScreen) {
-                delay(4000)
+        LaunchedEffect(playing, controlsVisible) {
+            if (playing && controlsVisible) {
+                delay(1200)
                 controlsVisible = false
             }
         }
@@ -686,6 +684,12 @@ class MainActivity : ComponentActivity() {
                                 prepared = true
                             }
                             setOnCompletionListener { playing = false; position = duration }
+                            setOnTouchListener { _, event ->
+                                if (event.action == android.view.MotionEvent.ACTION_DOWN) {
+                                    controlsVisible = true
+                                }
+                                false
+                            }
                             if (expanded) fullScreenVideoView = this else inlineVideoView = this
                         }
                     },
@@ -694,7 +698,7 @@ class MainActivity : ComponentActivity() {
                 if (prepared && controlsVisible) {
                     Column(
                         Modifier.align(Alignment.BottomCenter).fillMaxWidth()
-                            .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xE6000000))))
+                            .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0x66000000))))
                             .then(if (expanded) Modifier.navigationBarsPadding() else Modifier)
                             .padding(horizontal=10.dp, vertical=8.dp),
                         verticalArrangement=Arrangement.spacedBy(2.dp)
@@ -706,7 +710,7 @@ class MainActivity : ComponentActivity() {
                             Button(
                                 onClick={ try { val v=activeVideoView; if (v!=null) { if (v.isPlaying) { v.pause(); playing=false; controlsVisible=true } else { v.start(); playing=true; controlsVisible=true } } } catch (_:Exception) {} },
                                 shape=CircleShape, contentPadding=PaddingValues(0.dp), modifier=Modifier.size(42.dp),
-                                colors=ButtonDefaults.buttonColors(containerColor=neon)
+                                colors=ButtonDefaults.buttonColors(containerColor=neon.copy(alpha=.48f))
                             ) { Text(if (playing) "Ⅱ" else "▶", color=Color.White, fontSize=17.sp) }
                             TextButton(onClick={
                                 try { val p=((activeVideoView?.currentPosition ?: position)+10000).coerceAtMost(duration); activeVideoView?.seekTo(p); position=p } catch (_:Exception) {}
@@ -738,7 +742,7 @@ class MainActivity : ComponentActivity() {
                                 contentPadding=PaddingValues(0.dp),
                                 modifier=Modifier.size(38.dp),
                                 shape=CircleShape,
-                                colors=ButtonDefaults.buttonColors(containerColor=gold.copy(alpha=.22f))
+                                colors=ButtonDefaults.buttonColors(containerColor=gold.copy(alpha=.14f))
                             ) { Text(if (expanded) "✕" else "⛶", color=gold, fontSize=20.sp) }
                         }
                     }
