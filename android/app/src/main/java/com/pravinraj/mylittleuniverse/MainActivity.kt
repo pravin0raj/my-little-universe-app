@@ -619,25 +619,21 @@ class MainActivity : ComponentActivity() {
         var position by remember(file.absolutePath) { mutableIntStateOf(0) }
         var duration by remember(file.absolutePath) { mutableIntStateOf(0) }
         var error by remember(file.absolutePath) { mutableStateOf("") }
-        val gold = Color(0xFFE5AD45)
-        val softGold = Color(0xFFD7B98A)
+        val gold = Color(0xFFFFC83D)
+        val softGold = Color(0xFFFFE5A3)
         val trackName = displayName.substringBeforeLast('.', displayName)
-        val artworkIndex = remember(displayName) { (displayName.hashCode().toLong().ushr(1) % 4).toInt() }
-        val artworkBrush = when (artworkIndex) {
-            0 -> Brush.linearGradient(listOf(Color(0xFF69404B), Color(0xFF24151D), Color(0xFF9B674B)))
-            1 -> Brush.linearGradient(listOf(Color(0xFF514050), Color(0xFF17131D), Color(0xFF8C604D)))
-            2 -> Brush.linearGradient(listOf(Color(0xFF76504B), Color(0xFF20141D), Color(0xFF6D4058)))
-            else -> Brush.linearGradient(listOf(Color(0xFF4B3A4A), Color(0xFF17121A), Color(0xFF9A7047)))
+        val coupleArt = remember {
+            try {
+                val bytes = java.util.Base64.getDecoder().decode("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")
+                BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
+            } catch (_: Exception) { null }
         }
         DisposableEffect(file.absolutePath) {
             val mediaPlayer = android.media.MediaPlayer()
             player = mediaPlayer
             try {
                 mediaPlayer.setDataSource(file.absolutePath)
-                mediaPlayer.setOnPreparedListener {
-                    duration = it.duration.coerceAtLeast(0)
-                    prepared = true
-                }
+                mediaPlayer.setOnPreparedListener { duration = it.duration.coerceAtLeast(0); prepared = true }
                 mediaPlayer.setOnCompletionListener { playing = false; position = duration }
                 mediaPlayer.setOnErrorListener { _, _, _ ->
                     error = "Audio playback failed. This format may not be supported."
@@ -663,54 +659,62 @@ class MainActivity : ComponentActivity() {
         }
         Column(
             Modifier.fillMaxWidth()
-                .background(Color(0xFF100D12), RoundedCornerShape(15.dp))
-                .border(1.dp, gold.copy(alpha = .72f), RoundedCornerShape(15.dp))
-                .padding(9.dp),
-            verticalArrangement = Arrangement.spacedBy(5.dp)
+                .background(Brush.verticalGradient(listOf(Color(0xFF241018), Color(0xFF0B0910), Color(0xFF241018))), RoundedCornerShape(24.dp))
+                .border(1.5.dp, gold, RoundedCornerShape(24.dp))
+                .padding(horizontal=10.dp, vertical=10.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically, horizontalArrangement=Arrangement.spacedBy(9.dp)) {
                 Box(
-                    Modifier.size(58.dp).background(artworkBrush, RoundedCornerShape(10.dp)).border(1.dp, gold.copy(alpha=.65f), RoundedCornerShape(10.dp)),
-                    contentAlignment = Alignment.Center
+                    Modifier.size(82.dp).background(Color(0xFF24131D), RoundedCornerShape(15.dp)).border(1.dp, gold.copy(alpha=.8f), RoundedCornerShape(15.dp)),
+                    contentAlignment=Alignment.Center
                 ) {
-                    Text(if (artworkIndex % 2 == 0) "♡" else "♫", color = gold, fontSize = 29.sp)
+                    if (coupleArt != null) {
+                        Image(coupleArt, contentDescription="Romantic couple album artwork", modifier=Modifier.fillMaxSize().padding(2.dp), contentScale=ContentScale.Crop)
+                    } else {
+                        Text("♡", color=gold, fontSize=34.sp)
+                    }
                 }
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(trackName, color = Color(0xFFFFEBD0), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines=1, overflow=TextOverflow.Ellipsis)
-                    Text("A little memory in a melody", color = softGold, fontSize = 9.sp, maxLines=1, overflow=TextOverflow.Ellipsis)
-                    Text(if (prepared) timeLabel(duration) else "Preparing…", color = softGold.copy(alpha=.8f), fontSize = 9.sp)
+                Column(Modifier.weight(1f), verticalArrangement=Arrangement.spacedBy(2.dp)) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically) {
+                        Text(trackName, color=Color(0xFFFFF5E8), fontSize=13.sp, fontWeight=FontWeight.Bold, maxLines=1, overflow=TextOverflow.Ellipsis, modifier=Modifier.weight(1f))
+                        Text("♡", color=Color.White, fontSize=20.sp)
+                    }
+                    Text("A little memory...", color=Color(0xFFE6B8E8), fontSize=10.sp, maxLines=1, overflow=TextOverflow.Ellipsis)
+                    Slider(
+                        value=if (duration>0) position.toFloat().coerceIn(0f,duration.toFloat()) else 0f,
+                        onValueChange={ value -> position=value.toInt(); if (prepared) try { player?.seekTo(position) } catch (_:Exception) {} },
+                        valueRange=0f..duration.coerceAtLeast(1).toFloat(),
+                        enabled=prepared,
+                        modifier=Modifier.fillMaxWidth().height(25.dp),
+                        colors=SliderDefaults.colors(thumbColor=gold, activeTrackColor=gold, inactiveTrackColor=Color(0xFF66515B))
+                    )
+                    Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically) {
+                        Text(timeLabel(position), color=Color.White, fontSize=10.sp)
+                        Spacer(Modifier.weight(1f))
+                        Text(timeLabel(duration), color=Color.White, fontSize=10.sp)
+                        Text("  ◖))", color=Color.White, fontSize=15.sp)
+                    }
                 }
-                Text("♡", color = gold, fontSize = 19.sp)
                 Button(
-                    enabled = prepared && error.isBlank(),
-                    onClick = {
-                        val p = player ?: return@Button
+                    enabled=prepared && error.isBlank(),
+                    onClick={
+                        val p=player ?: return@Button
                         try {
-                            if (playing) { p.pause(); playing = false }
-                            else { if (position >= duration && duration > 0) p.seekTo(0); p.start(); playing = true }
-                        } catch (_: Exception) { error = "Unable to control audio playback." }
+                            if (playing) { p.pause(); playing=false }
+                            else { if (position>=duration && duration>0) p.seekTo(0); p.start(); playing=true }
+                        } catch (_:Exception) { error="Unable to control audio playback." }
                     },
-                    shape = CircleShape,
-                    contentPadding = PaddingValues(0.dp),
-                    modifier = Modifier.size(40.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor=gold, disabledContainerColor=gold.copy(alpha=.4f))
-                ) { Text(if (playing) "Ⅱ" else "▶", color=Color(0xFF171017), fontSize=16.sp) }
+                    shape=CircleShape,
+                    contentPadding=PaddingValues(0.dp),
+                    modifier=Modifier.size(49.dp),
+                    colors=ButtonDefaults.buttonColors(containerColor=gold, disabledContainerColor=gold.copy(alpha=.4f))
+                ) { Text(if (playing) "Ⅱ" else "▶", color=Color(0xFF211321), fontSize=19.sp) }
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                Text("〰 〰 〰 〰 〰 〰 〰", color = gold.copy(alpha=.85f), fontSize=10.sp)
+            Box(Modifier.fillMaxWidth().height(8.dp)) {
+                Box(Modifier.fillMaxWidth().height(2.dp).align(Alignment.Center).background(Brush.horizontalGradient(listOf(Color.Transparent, gold.copy(alpha=.9f), Color.Transparent))))
             }
-            Slider(
-                value = if (duration > 0) position.toFloat().coerceIn(0f, duration.toFloat()) else 0f,
-                onValueChange = { value -> position=value.toInt(); if (prepared) try { player?.seekTo(position) } catch (_: Exception) {} },
-                valueRange = 0f..duration.coerceAtLeast(1).toFloat(),
-                enabled = prepared,
-                modifier = Modifier.height(25.dp),
-                colors = SliderDefaults.colors(thumbColor=gold, activeTrackColor=gold, inactiveTrackColor=Color(0xFF51434A))
-            )
-            Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.SpaceBetween) {
-                Text(timeLabel(position), color=softGold, fontSize=9.sp)
-                Text(timeLabel(duration), color=softGold, fontSize=9.sp)
-            }
+            if (!prepared && error.isBlank()) Text("Preparing audio…", color=softGold, fontSize=9.sp, modifier=Modifier.align(Alignment.CenterHorizontally))
             if (error.isNotBlank()) Text(error, color=Color(0xFFFFB4AB), fontSize=10.sp)
         }
     }
