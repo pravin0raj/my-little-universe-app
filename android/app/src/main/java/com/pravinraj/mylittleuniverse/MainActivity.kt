@@ -293,6 +293,7 @@ class MainActivity : ComponentActivity() {
                         contentScale = ContentScale.Crop
                     )
                     Box(Modifier.fillMaxSize().background(Color(0xB006102B)))
+                    FloatingRomanceOverlay()
                 }
                 if (token == null && !hasEntered) {
                     ReferenceWelcomeScreen(onEnter = { hasEntered = true })
@@ -1011,6 +1012,51 @@ private fun WelcomeScreen(onEnter: () -> Unit) {
     }
 }
 
+
+@Composable
+private fun FloatingRomanceOverlay() {
+    val symbols = listOf("♡", "♥", "✦", "♡", "✧", "♥")
+    val colors = listOf(
+        Color(0xFFFF8BD8), Color(0xFFFF6FAF), Color(0xFF7DEBFF),
+        Color(0xFFFFC978), Color(0xFFB9A0FF), Color(0xFFFF9CCB)
+    )
+    Box(Modifier.fillMaxSize()) {
+        symbols.forEachIndexed { index, symbol ->
+            val transition = rememberInfiniteTransition(label = "romance-float-$index")
+            val travel by transition.animateFloat(
+                initialValue = 0f,
+                targetValue = 1f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(
+                        durationMillis = 6200 + index * 430,
+                        delayMillis = index * 520,
+                        easing = FastOutSlowInEasing
+                    ),
+                    repeatMode = RepeatMode.Restart
+                ),
+                label = "romance-rise-$index"
+            )
+            val alpha = (0.16f + 0.24f * kotlin.math.abs(kotlin.math.sin(travel * Math.PI))).toFloat()
+            Text(
+                text = symbol,
+                color = colors[index].copy(alpha = alpha),
+                fontSize = (17 + index % 3 * 5).sp,
+                modifier = Modifier
+                    .align(if (index % 2 == 0) Alignment.BottomStart else Alignment.BottomEnd)
+                    .offset(
+                        x = (18 + index * 29).dp,
+                        y = (-((travel * 620f).toInt())).dp
+                    )
+                    .graphicsLayer {
+                        rotationZ = (travel * if (index % 2 == 0) 24f else -24f)
+                        scaleX = 0.85f + travel * 0.25f
+                        scaleY = 0.85f + travel * 0.25f
+                    }
+            )
+        }
+    }
+}
+
 @Composable
 private fun GoogleAuthScreen(busy:Boolean,status:String,onSignIn:()->Unit) {
     val motion=rememberInfiniteTransition(label="auth-hearts")
@@ -1025,6 +1071,7 @@ private fun GoogleAuthScreen(busy:Boolean,status:String,onSignIn:()->Unit) {
         Box(
             Modifier.fillMaxSize().background(Color(0x66030B20))
         )
+        FloatingRomanceOverlay()
         Column(Modifier.fillMaxSize().padding(horizontal=24.dp,vertical=30.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
             Text("♡",color=Color(0xFF72E8FF),fontSize=58.sp)
             Text("My Little",color=Color.White,fontSize=36.sp,fontWeight=FontWeight.Light, fontFamily=androidx.compose.ui.text.font.FontFamily.Cursive)
