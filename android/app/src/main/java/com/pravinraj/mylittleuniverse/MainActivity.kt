@@ -553,21 +553,58 @@ class MainActivity : ComponentActivity() {
                 }
                 isImage -> {
                     val image = bitmap
-                    if (image != null) Image(image, contentDescription = item.title, modifier = Modifier.fillMaxWidth().heightIn(max=280.dp), contentScale=ContentScale.Fit)
-                    else Text("Image preview unavailable", color=Gold)
-                }
-                isVideo -> AndroidView(factory = { context ->
-                    VideoView(context).apply {
-                        val controller = MediaController(context)
-                        controller.setAnchorView(this)
-                        setMediaController(controller)
-                        setVideoPath(file.absolutePath)
-                        setOnPreparedListener { player ->
-                            player.isLooping = false
-                            controller.show(5000)
+                    Box(
+                        Modifier.fillMaxWidth().aspectRatio(16f / 9f)
+                            .background(Color(0xFF08090D), RoundedCornerShape(14.dp))
+                            .border(1.dp, Gold.copy(alpha=.9f), RoundedCornerShape(14.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (image != null) {
+                            Image(
+                                image,
+                                contentDescription = item.title,
+                                modifier = Modifier.fillMaxSize().padding(5.dp),
+                                contentScale = ContentScale.Fit
+                            )
+                        } else {
+                            Text("Image preview unavailable", color=Gold, fontSize=12.sp)
                         }
+                        Box(
+                            Modifier.align(Alignment.TopStart).padding(9.dp)
+                                .background(Color(0xCC08090D), RoundedCornerShape(20.dp))
+                                .padding(horizontal=9.dp, vertical=4.dp)
+                        ) { Text("PHOTO", color=Color(0xFFFFD88A), fontSize=9.sp, letterSpacing=1.sp) }
+                        Box(
+                            Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(3.dp)
+                                .background(Brush.horizontalGradient(listOf(Color.Transparent, Gold, Color.Transparent)))
+                        )
                     }
-                }, modifier = Modifier.fillMaxWidth().height(230.dp))
+                }
+                isVideo -> {
+                    Box(
+                        Modifier.fillMaxWidth().aspectRatio(16f / 9f)
+                            .background(Color(0xFF08090D), RoundedCornerShape(14.dp))
+                            .border(1.dp, Gold.copy(alpha=.9f), RoundedCornerShape(14.dp))
+                    ) {
+                        AndroidView(factory = { context ->
+                            VideoView(context).apply {
+                                val controller = MediaController(context)
+                                controller.setAnchorView(this)
+                                setMediaController(controller)
+                                setVideoPath(file.absolutePath)
+                                setOnPreparedListener { player ->
+                                    player.isLooping = false
+                                    controller.show(5000)
+                                }
+                            }
+                        }, modifier = Modifier.fillMaxSize().padding(3.dp))
+                        Box(
+                            Modifier.align(Alignment.TopStart).padding(9.dp)
+                                .background(Color(0xCC08090D), RoundedCornerShape(20.dp))
+                                .padding(horizontal=9.dp, vertical=4.dp)
+                        ) { Text("VIDEO", color=Color(0xFFFFD88A), fontSize=9.sp, letterSpacing=1.sp) }
+                    }
+                }
                 isAudio -> AudioPreview(file, item.filename ?: item.title)
                 else -> Text("Preview isn't supported for this file type. Use Open attachment.", color=Color(0xFFE0B5BD), fontSize=10.sp)
             }
@@ -704,12 +741,12 @@ class MainActivity : ComponentActivity() {
     @Composable
     private fun MemoryCard(item: MemoryItem, admin: Boolean, bearer: String, onEdit: () -> Unit, onDelete: () -> Unit, onOpen: () -> Unit) {
         Surface(color = Color(0xFF63354D).copy(alpha=.62f), shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp)) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(item.date, color = Gold, fontSize = 10.sp, letterSpacing = 1.sp)
-                Text(item.title, color = Cream, fontSize = 19.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top=5.dp))
-                if (item.note.isNotBlank()) Text(item.note, color = Color(0xFFE0B5BD), fontSize = 13.sp, maxLines=3, overflow=TextOverflow.Ellipsis, modifier = Modifier.padding(top=5.dp))
+                Text(item.title, color = Cream, fontSize = 19.sp, fontWeight = FontWeight.Medium, modifier = Modifier.fillMaxWidth().padding(top=5.dp))
+                if (item.note.isNotBlank()) Text(item.note, color = Color(0xFFE0B5BD), fontSize = 13.sp, maxLines=3, overflow=TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth().padding(top=5.dp))
                 if (item.fileId != null) { MediaPreview(item, bearer) }
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClick=onOpen) { Text("View details", color = Gold) }
                     Spacer(Modifier.weight(1f))
                     Text("Read-only memory", color = Color(0xFFD4AAB5), fontSize = 10.sp)
