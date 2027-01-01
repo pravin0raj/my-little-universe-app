@@ -618,7 +618,9 @@ class MainActivity : ComponentActivity() {
     @Composable
     private fun VideoPreviewPlayer(file: File) {
         var fullScreen by remember(file.absolutePath) { mutableStateOf(false) }
-        var videoView by remember(file.absolutePath) { mutableStateOf<VideoView?>(null) }
+        var inlineVideoView by remember(file.absolutePath) { mutableStateOf<VideoView?>(null) }
+        var fullScreenVideoView by remember(file.absolutePath) { mutableStateOf<VideoView?>(null) }
+        val activeVideoView = if (fullScreen) fullScreenVideoView ?: inlineVideoView else inlineVideoView
         var prepared by remember(file.absolutePath) { mutableStateOf(false) }
         var playing by remember(file.absolutePath) { mutableStateOf(false) }
         var controlsVisible by remember(file.absolutePath) { mutableStateOf(true) }
@@ -628,11 +630,11 @@ class MainActivity : ComponentActivity() {
         val gold = Color(0xFFFFC83D)
 
         DisposableEffect(file.absolutePath) {
-            onDispose { try { videoView?.stopPlayback() } catch (_: Exception) {} }
+            onDispose { try { inlineVideoView?.stopPlayback(); fullScreenVideoView?.stopPlayback() } catch (_: Exception) {} }
         }
         LaunchedEffect(prepared, playing, fullScreen) {
             while (prepared && playing) {
-                try { position = videoView?.currentPosition ?: position } catch (_: Exception) {}
+                try { position = activeVideoView?.currentPosition ?: position } catch (_: Exception) {}
                 delay(300)
             }
         }
@@ -662,10 +664,14 @@ class MainActivity : ComponentActivity() {
                             setOnPreparedListener { mp ->
                                 mp.isLooping = false
                                 duration = mp.duration.coerceAtLeast(0)
+                                if (expanded) {
+                                    mp.seekTo(position.coerceIn(0, duration))
+                                    if (playing) mp.start()
+                                }
                                 prepared = true
                             }
                             setOnCompletionListener { playing = false; position = duration }
-                            videoView = this
+                            if (expanded) fullScreenVideoView = this else inlineVideoView = this
                         }
                     },
                     modifier = Modifier.fillMaxSize()
@@ -679,10 +685,10 @@ class MainActivity : ComponentActivity() {
                     ) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically, horizontalArrangement=Arrangement.Center) {
                             TextButton(onClick={
-                                try { val p=(videoView?.currentPosition ?: position)-10000; videoView?.seekTo(p.coerceAtLeast(0)); position=p.coerceAtLeast(0) } catch (_:Exception) {}
+                                try { val p=(activeVideoView?.currentPosition ?: position)-10000; activeVideoView?.seekTo(p.coerceAtLeast(0)); position=p.coerceAtLeast(0) } catch (_:Exception) {}
                             }) { Text("↶ 10", color=Color.White, fontSize=12.sp) }
                             Button(
-                                onClick={ try { val v=videoView; if (v!=null) { if (v.isPlaying) { v.pause(); playing=false; controlsVisible=true } else { v.start(); playing=true; controlsVisible=true } } } catch (_:Exception) {} },
+                                onClick={ try { val v=activeVideoView; if (v!=null) { if (v.isPlaying) { v.pause(); playing=false; controlsVisible=true } else { v.start(); playing=true; controlsVisible=true } } } catch (_:Exception) {} },
                                 shape=CircleShape, contentPadding=PaddingValues(0.dp), modifier=Modifier.size(42.dp),
                                 colors=ButtonDefaults.buttonColors(containerColor=neon)
                             ) { Text(if (playing) "Ⅱ" else "▶", color=Color.White, fontSize=17.sp) }
@@ -696,11 +702,28 @@ class MainActivity : ComponentActivity() {
                                 value=position.toFloat().coerceIn(0f,duration.coerceAtLeast(1).toFloat()),
                                 onValueChange={ position=it.toInt(); try { videoView?.seekTo(position) } catch (_:Exception) {} },
                                 valueRange=0f..duration.coerceAtLeast(1).toFloat(),
-                                modifier=Modifier.weight(1f).height(28.dp),
+                                modifier=Modifier.weight(1f).height(18.dp),
                                 colors=SliderDefaults.colors(thumbColor=gold, activeTrackColor=neon, inactiveTrackColor=Color(0xFF79647A))
                             )
                             Text(clock(duration), color=Color.White, fontSize=10.sp)
-                            TextButton(onClick={ fullScreen = !expanded }) { Text(if (expanded) "✕" else "⛶", color=gold, fontSize=20.sp) }
+                            Button(
+                                onClick={
+                                    if (expanded) {
+                                        position = fullScreenVideoView?.currentPosition ?: position
+                                        try { fullScreenVideoView?.pause() } catch (_: Exception) {}
+                                        fullScreen = false
+                                    } else {
+                                        position = inlineVideoView?.currentPosition ?: position
+                                        try { inlineVideoView?.pause() } catch (_: Exception) {}
+                                        fullScreen = true
+                                    }
+                                    controlsVisible = true
+                                },
+                                contentPadding=PaddingValues(0.dp),
+                                modifier=Modifier.size(38.dp),
+                                shape=CircleShape,
+                                colors=ButtonDefaults.buttonColors(containerColor=gold.copy(alpha=.22f))
+                            ) { Text(if (expanded) "✕" else "⛶", color=gold, fontSize=20.sp) }
                         }
                     }
                 } else {
@@ -710,7 +733,11 @@ class MainActivity : ComponentActivity() {
         }
         PlayerSurface(false)
         if (fullScreen) {
-            Dialog(onDismissRequest={ fullScreen=false }, properties=androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth=false)) {
+            Dialog(onDismissRequest={
+                position = fullScreenVideoView?.currentPosition ?: position
+                try { fullScreenVideoView?.pause() } catch (_: Exception) {}
+                fullScreen = false
+            }, properties=androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth=false)) {
                 Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment=Alignment.Center) {
                     PlayerSurface(true)
                 }
