@@ -536,7 +536,7 @@ class MainActivity : ComponentActivity() {
             when {
                 loading -> {
                     CircularProgressIndicator(color = Rose, modifier = Modifier.size(26.dp))
-                    Text("Loading " + (item.filename ?: "media") + "…", color = Color(0xFFE0B5BD), fontSize = 11.sp, modifier = Modifier.padding(top=8.dp))
+                    Text("Loading your memory…", color = Color(0xFFE0B5BD), fontSize = 11.sp, modifier = Modifier.padding(top=8.dp))
                 }
                 file == null -> {
                     Text(when { isImage -> "Photo"; isVideo -> "Video"; isAudio -> "Audio"; else -> "Attachment" }, color = Gold, fontSize = 13.sp)
@@ -567,14 +567,14 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 }, modifier = Modifier.fillMaxWidth().height(230.dp))
-                isAudio -> AudioPreview(file)
+                isAudio -> AudioPreview(file, item.filename ?: item.title)
                 else -> Text("Preview isn't supported for this file type. Use Open attachment.", color=Color(0xFFE0B5BD), fontSize=12.sp)
             }
         }
     }
 
     @Composable
-    private fun AudioPreview(file: File) {
+    private fun AudioPreview(file: File, displayName: String) {
         var player by remember(file.absolutePath) { mutableStateOf<android.media.MediaPlayer?>(null) }
         var prepared by remember(file.absolutePath) { mutableStateOf(false) }
         var playing by remember(file.absolutePath) { mutableStateOf(false) }
@@ -582,7 +582,7 @@ class MainActivity : ComponentActivity() {
         var duration by remember(file.absolutePath) { mutableIntStateOf(0) }
         var volume by remember(file.absolutePath) { mutableFloatStateOf(0.82f) }
         var error by remember(file.absolutePath) { mutableStateOf("") }
-        val artworkIndex = remember(file.absolutePath) { (file.name.hashCode().toLong().ushr(1) % 5).toInt() }
+        val artworkIndex = remember(displayName) { (displayName.hashCode().toLong().ushr(1) % 5).toInt() }
         val artworkBrush = when (artworkIndex) {
             0 -> Brush.linearGradient(listOf(Color(0xFF8D3D52), Color(0xFF281321), Color(0xFFCE796F)))
             1 -> Brush.linearGradient(listOf(Color(0xFF62405D), Color(0xFF211426), Color(0xFFB8758E)))
@@ -641,29 +641,29 @@ class MainActivity : ComponentActivity() {
                 Text("♡", color = Color(0xFFF0C6A5), fontSize = 20.sp)
             }
             Box(
-                Modifier.fillMaxWidth().height(230.dp),
+                Modifier.fillMaxWidth().height(165.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Box(
-                    Modifier.size(210.dp).background(
+                    Modifier.size(154.dp).background(
                         Brush.radialGradient(listOf(Color(0xFF6C344C), Color(0xFF281426), Color(0xFF120B15))),
                         CircleShape
                     ),
                     contentAlignment = Alignment.Center
                 ) {
                     Box(
-                        Modifier.size(176.dp).background(artworkBrush, CircleShape),
+                        Modifier.size(130.dp).background(artworkBrush, CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
-                        Box(Modifier.size(146.dp).background(Color(0xFF1B1020).copy(alpha=.28f), CircleShape))
+                        Box(Modifier.size(108.dp).background(Color(0xFF1B1020).copy(alpha=.28f), CircleShape))
                         Box(
-                            Modifier.size(116.dp).background(
+                            Modifier.size(84.dp).background(
                                 Brush.radialGradient(listOf(Color(0xFFE5A0A4), Color(0xFF8C405B), Color(0xFF32192D))),
                                 CircleShape
                             ),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text(if (artworkIndex % 2 == 0) "♡" else "♫", color = Color(0xFFFFE8D8), fontSize = 54.sp)
+                            Text(if (artworkIndex % 2 == 0) "♡" else "♫", color = Color(0xFFFFE8D8), fontSize = 40.sp)
                         }
                     }
                 }
@@ -671,7 +671,7 @@ class MainActivity : ComponentActivity() {
                 Text("›", color = Color(0xFFFFE8D8), fontSize = 25.sp, modifier = Modifier.align(Alignment.CenterEnd).padding(end=4.dp))
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-                Text(file.name.substringBeforeLast('.', file.name), color = Color(0xFFFFE8D8), fontSize = 19.sp, fontWeight = FontWeight.SemiBold, maxLines=1, overflow=TextOverflow.Ellipsis)
+                Text(displayName.substringBeforeLast('.', displayName), color = Color(0xFFFFE8D8), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines=1, overflow=TextOverflow.Ellipsis)
                 Text("A little memory, kept in a melody", color = Color(0xFFD99BB0), fontSize = 11.sp, modifier = Modifier.padding(top=3.dp))
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
@@ -768,7 +768,7 @@ class MainActivity : ComponentActivity() {
                 Text(item.date, color = Gold, fontSize = 10.sp, letterSpacing = 1.sp)
                 Text(item.title, color = Cream, fontSize = 19.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top=5.dp))
                 if (item.note.isNotBlank()) Text(item.note, color = Color(0xFFE0B5BD), fontSize = 13.sp, maxLines=3, overflow=TextOverflow.Ellipsis, modifier = Modifier.padding(top=5.dp))
-                if (item.fileId != null) { MediaPreview(item, bearer); Text("♡  ${item.filename ?: "Attached memory"}", color = Gold, fontSize = 11.sp, modifier = Modifier.padding(top=8.dp)) }
+                if (item.fileId != null) { MediaPreview(item, bearer) }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClick=onOpen) { Text("View details", color = Gold) }
                     Spacer(Modifier.weight(1f))
