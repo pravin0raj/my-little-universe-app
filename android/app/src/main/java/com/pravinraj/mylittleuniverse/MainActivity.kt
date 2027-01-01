@@ -489,33 +489,67 @@ class MainActivity : ComponentActivity() {
     @Composable
     private fun MediaPreview(item: MemoryItem, bearer: String) {
         var localFile by remember(item.fileId) { mutableStateOf<File?>(null) }
-        var failed by remember(item.fileId) { mutableStateOf(false) }
-        LaunchedEffect(item.fileId, bearer) {
+        var loading by remember(item.fileId) { mutableStateOf(false) }
+        var error by remember(item.fileId) { mutableStateOf("") }
+        var requested by remember(item.fileId) { mutableStateOf(false) }
+        var bitmap by remember(item.fileId) { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+        val mime = item.mimeType.orEmpty().lowercase()
+        val name = item.filename.orEmpty().lowercase()
+        val isImage = mime.startsWith("image/") || name.endsWith(".jpg") || name.endsWith(".jpeg") || name.endsWith(".png") || name.endsWith(".webp") || name.endsWith(".gif") || name.endsWith(".bmp")
+        val isVideo = mime.startsWith("video/") || name.endsWith(".mp4") || name.endsWith(".webm") || name.endsWith(".mov") || name.endsWith(".mkv") || name.endsWith(".3gp")
+        val isAudio = mime.startsWith("audio/") || name.endsWith(".mp3") || name.endsWith(".m4a") || name.endsWith(".aac") || name.endsWith(".wav") || name.endsWith(".ogg") || name.endsWith(".opus") || name.endsWith(".flac")
+        LaunchedEffect(item.fileId, bearer, requested) {
             val id = item.fileId ?: return@LaunchedEffect
+            if (!requested || localFile != null || loading) return@LaunchedEffect
+            loading = true
+            error = ""
             try {
                 localFile = withContext(Dispatchers.IO) {
                     val request = Request.Builder().url("$API/api/file/" + Uri.encode(id)).header("Authorization", "Bearer " + bearer).get().build()
                     http.newCall(request).execute().use { response ->
-                        if (!response.isSuccessful) throw IOException("Preview unavailable")
-                        val out = File(cacheDir, "preview_" + id)
-                        response.body?.byteStream()?.use { input -> out.outputStream().use { input.copyTo(it) } } ?: throw IOException("Empty preview")
+                        if (!response.isSuccessful) throw IOException("Server returned " + response.code + ": " + response.message)
+                        val body = response.body ?: throw IOException("The server returned an empty file.")
+                        val safeName = (item.filename ?: id).replace(Regex("[^A-Za-z0-9._-]"), "_")
+                        val out = File(cacheDir, "preview_" + id + "_" + safeName)
+                        body.byteStream().use { input -> out.outputStream().use { output -> input.copyTo(output) } }
+                        if (!out.exists() || out.length() == 0L) throw IOException("Downloaded file is empty.")
                         out
                     }
                 }
-            } catch (_: Exception) { failed = true }
+                if (isImage) {
+                    bitmap = withContext(Dispatchers.IO) {
+                        BitmapFactory.decodeFile(localFile!!.absolutePath)?.asImageBitmap()
+                    }
+                    if (bitmap == null) error = "Image format could not be decoded on this device."
+                }
+            } catch (e: Exception) {
+                error = e.message ?: "Could not load this media. Tap retry."
+                localFile = null
+            } finally { loading = false }
         }
-        val mime = item.mimeType.orEmpty().lowercase()
-        val name = item.filename.orEmpty().lowercase()
-        val isImage = mime.startsWith("image/") || name.endsWith(".jpg") || name.endsWith(".jpeg") || name.endsWith(".png") || name.endsWith(".webp") || name.endsWith(".gif")
-        val isVideo = mime.startsWith("video/") || name.endsWith(".mp4") || name.endsWith(".webm") || name.endsWith(".mov") || name.endsWith(".mkv")
-        Box(Modifier.fillMaxWidth().padding(top = 10.dp).heightIn(min = 110.dp, max = 300.dp).background(Color(0xFF211321), RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
+        Column(
+            Modifier.fillMaxWidth().padding(top = 10.dp).background(Color(0xFF211321), RoundedCornerShape(12.dp)).padding(12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
             val file = localFile
             when {
-                file != null && isImage -> {
-                    val bitmap = remember(file.absolutePath) { BitmapFactory.decodeFile(file.absolutePath)?.asImageBitmap() }
-                    if (bitmap != null) Image(bitmap, contentDescription = item.title, modifier = Modifier.fillMaxWidth().heightIn(max = 280.dp), contentScale = ContentScale.Fit) else Text("Image preview unavailable", color = Gold)
+                loading -> {
+                    CircularProgressIndicator(color = Rose, modifier = Modifier.size(26.dp))
+                    Text("Loading " + (item.filename ?: "media") + "…", color = Color(0xFFE0B5BD), fontSize = 11.sp, modifier = Modifier.padding(top=8.dp))
                 }
-                file != null && isVideo -> AndroidView(factory = { context ->
+                file == null -> {
+                    Text(when { isImage -> "Photo"; isVideo -> "Video"; isAudio -> "Audio"; else -> "Attachment" }, color = Gold, fontSize = 13.sp)
+                    if (error.isNotBlank()) Text(error, color = Color(0xFFFFB4AB), fontSize = 11.sp, modifier = Modifier.padding(top=5.dp))
+                    Button(onClick = { requested = true; error = "" }, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB8758E))) {
+                        Text(if (error.isBlank()) "Load preview" else "Retry preview", color = Ink)
+                    }
+                }
+                isImage -> {
+                    val image = bitmap
+                    if (image != null) Image(image, contentDescription = item.title, modifier = Modifier.fillMaxWidth().heightIn(max=280.dp), contentScale=ContentScale.Fit)
+                    else Text("Image preview unavailable", color=Gold)
+                }
+                isVideo -> AndroidView(factory = { context ->
                     VideoView(context).apply {
                         val controller = MediaController(context)
                         controller.setAnchorView(this)
@@ -527,11 +561,50 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 }, modifier = Modifier.fillMaxWidth().height(230.dp))
-                failed -> Text("Preview unavailable", color = Gold)
-                else -> Text(if (isVideo) "Loading video preview…" else "Loading image preview…", color = Color(0xFFE0B5BD))
+                isAudio -> AudioPreview(file)
+                else -> Text("Preview isn't supported for this file type. Use Open attachment.", color=Color(0xFFE0B5BD), fontSize=12.sp)
             }
         }
     }
+
+    @Composable
+    private fun AudioPreview(file: File) {
+        var player by remember(file.absolutePath) { mutableStateOf<android.media.MediaPlayer?>(null) }
+        var prepared by remember(file.absolutePath) { mutableStateOf(false) }
+        var playing by remember(file.absolutePath) { mutableStateOf(false) }
+        var error by remember(file.absolutePath) { mutableStateOf("") }
+        DisposableEffect(file.absolutePath) {
+            val mediaPlayer = android.media.MediaPlayer()
+            player = mediaPlayer
+            try {
+                mediaPlayer.setDataSource(file.absolutePath)
+                mediaPlayer.setOnPreparedListener { prepared = true }
+                mediaPlayer.setOnCompletionListener { playing = false; it.seekTo(0) }
+                mediaPlayer.setOnErrorListener { _, _, _ -> error = "Audio playback failed."; playing = false; true }
+                mediaPlayer.prepareAsync()
+            } catch (e: Exception) { error = e.message ?: "Audio playback failed." }
+            onDispose {
+                try { mediaPlayer.release() } catch (_: Exception) {}
+                player = null
+            }
+        }
+        Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically, horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+            Button(
+                enabled = prepared && error.isBlank(),
+                onClick = {
+                    val p = player ?: return@Button
+                    if (playing) { p.pause(); playing = false }
+                    else { p.start(); playing = true }
+                },
+                colors = ButtonDefaults.buttonColors(containerColor=Color(0xFFB8758E))
+            ) { Text(if (playing) "Pause" else "Play", color=Ink) }
+            Text(
+                when { error.isNotBlank() -> error; prepared -> file.name; else -> "Preparing audio…" },
+                color=Color(0xFFE0B5BD), fontSize=11.sp, maxLines=2, overflow=TextOverflow.Ellipsis
+            )
+        }
+    }
+
     @Composable
     private fun CollectionCard(c: CollectionInfo, count: Int, onClick: () -> Unit) {
         Surface(
