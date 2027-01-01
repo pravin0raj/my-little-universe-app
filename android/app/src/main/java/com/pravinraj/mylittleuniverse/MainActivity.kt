@@ -580,15 +580,16 @@ class MainActivity : ComponentActivity() {
         var playing by remember(file.absolutePath) { mutableStateOf(false) }
         var position by remember(file.absolutePath) { mutableIntStateOf(0) }
         var duration by remember(file.absolutePath) { mutableIntStateOf(0) }
-        var volume by remember(file.absolutePath) { mutableFloatStateOf(0.82f) }
         var error by remember(file.absolutePath) { mutableStateOf("") }
-        val artworkIndex = remember(displayName) { (displayName.hashCode().toLong().ushr(1) % 5).toInt() }
+        val gold = Color(0xFFE5AD45)
+        val softGold = Color(0xFFD7B98A)
+        val trackName = displayName.substringBeforeLast('.', displayName)
+        val artworkIndex = remember(displayName) { (displayName.hashCode().toLong().ushr(1) % 4).toInt() }
         val artworkBrush = when (artworkIndex) {
-            0 -> Brush.linearGradient(listOf(Color(0xFF8D3D52), Color(0xFF281321), Color(0xFFCE796F)))
-            1 -> Brush.linearGradient(listOf(Color(0xFF62405D), Color(0xFF211426), Color(0xFFB8758E)))
-            2 -> Brush.linearGradient(listOf(Color(0xFF9B514C), Color(0xFF301727), Color(0xFF6C3B68)))
-            3 -> Brush.linearGradient(listOf(Color(0xFF55405F), Color(0xFF1D1428), Color(0xFFC17B82)))
-            else -> Brush.linearGradient(listOf(Color(0xFF9A5368), Color(0xFF2B1427), Color(0xFF65405A)))
+            0 -> Brush.linearGradient(listOf(Color(0xFF69404B), Color(0xFF24151D), Color(0xFF9B674B)))
+            1 -> Brush.linearGradient(listOf(Color(0xFF514050), Color(0xFF17131D), Color(0xFF8C604D)))
+            2 -> Brush.linearGradient(listOf(Color(0xFF76504B), Color(0xFF20141D), Color(0xFF6D4058)))
+            else -> Brush.linearGradient(listOf(Color(0xFF4B3A4A), Color(0xFF17121A), Color(0xFF9A7047)))
         }
         DisposableEffect(file.absolutePath) {
             val mediaPlayer = android.media.MediaPlayer()
@@ -598,21 +599,15 @@ class MainActivity : ComponentActivity() {
                 mediaPlayer.setOnPreparedListener {
                     duration = it.duration.coerceAtLeast(0)
                     prepared = true
-                    it.setVolume(volume, volume)
                 }
-                mediaPlayer.setOnCompletionListener {
-                    playing = false
-                    position = duration
-                }
+                mediaPlayer.setOnCompletionListener { playing = false; position = duration }
                 mediaPlayer.setOnErrorListener { _, _, _ ->
                     error = "Audio playback failed. This format may not be supported."
                     playing = false
                     true
                 }
                 mediaPlayer.prepareAsync()
-            } catch (e: Exception) {
-                error = e.message ?: "Audio playback failed."
-            }
+            } catch (e: Exception) { error = e.message ?: "Audio playback failed." }
             onDispose {
                 try { mediaPlayer.release() } catch (_: Exception) {}
                 player = null
@@ -620,10 +615,7 @@ class MainActivity : ComponentActivity() {
         }
         LaunchedEffect(prepared, playing) {
             while (prepared && playing) {
-                val p = player
-                if (p != null) {
-                    try { position = p.currentPosition.coerceIn(0, duration.coerceAtLeast(0)) } catch (_: Exception) {}
-                }
+                try { position = player?.currentPosition?.coerceIn(0, duration.coerceAtLeast(0)) ?: position } catch (_: Exception) {}
                 delay(350)
             }
         }
@@ -632,109 +624,56 @@ class MainActivity : ComponentActivity() {
             return "%d:%02d".format(total / 60, total % 60)
         }
         Column(
-            Modifier.fillMaxWidth().background(Color(0xFF160D19), RoundedCornerShape(16.dp)).padding(9.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            Modifier.fillMaxWidth()
+                .background(Color(0xFF100D12), RoundedCornerShape(15.dp))
+                .border(1.dp, gold.copy(alpha = .72f), RoundedCornerShape(15.dp))
+                .padding(9.dp),
+            verticalArrangement = Arrangement.spacedBy(5.dp)
         ) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("NOW PLAYING", color = Color(0xFFD99BB0), fontSize = 8.sp, letterSpacing = 1.5.sp)
-                Spacer(Modifier.weight(1f))
-                Text("♡", color = Color(0xFFF0C6A5), fontSize = 15.sp)
-            }
-            Box(
-                Modifier.fillMaxWidth().height(88.dp),
-                contentAlignment = Alignment.Center
-            ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                 Box(
-                    Modifier.size(78.dp).background(
-                        Brush.radialGradient(listOf(Color(0xFF6C344C), Color(0xFF281426), Color(0xFF120B15))),
-                        CircleShape
-                    ),
+                    Modifier.size(58.dp).background(artworkBrush, RoundedCornerShape(10.dp)).border(1.dp, gold.copy(alpha=.65f), RoundedCornerShape(10.dp)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Box(
-                        Modifier.size(66.dp).background(artworkBrush, CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Box(Modifier.size(54.dp).background(Color(0xFF1B1020).copy(alpha=.28f), CircleShape))
-                        Box(
-                            Modifier.size(42.dp).background(
-                                Brush.radialGradient(listOf(Color(0xFFE5A0A4), Color(0xFF8C405B), Color(0xFF32192D))),
-                                CircleShape
-                            ),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(if (artworkIndex % 2 == 0) "♡" else "♫", color = Color(0xFFFFE8D8), fontSize = 21.sp)
-                        }
-                    }
+                    Text(if (artworkIndex % 2 == 0) "♡" else "♫", color = gold, fontSize = 29.sp)
                 }
-                Text("‹", color = Color(0xFFFFE8D8), fontSize = 18.sp, modifier = Modifier.align(Alignment.CenterStart).padding(start=4.dp))
-                Text("›", color = Color(0xFFFFE8D8), fontSize = 18.sp, modifier = Modifier.align(Alignment.CenterEnd).padding(end=4.dp))
-            }
-            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-                Text(displayName.substringBeforeLast('.', displayName), color = Color(0xFFFFE8D8), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines=1, overflow=TextOverflow.Ellipsis)
-                Text("A little memory, kept in a melody", color = Color(0xFFD99BB0), fontSize = 9.sp, modifier = Modifier.padding(top=1.dp))
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                Text("▂ ▅ ▃ ▆ ▄ ▇ ▅ ▃ ▆ ▄ ▇", color = Color(0xFFD99BB0), fontSize = 11.sp, letterSpacing = 1.sp)
-            }
-            Slider(
-                value = if (duration > 0) position.toFloat().coerceIn(0f, duration.toFloat()) else 0f,
-                onValueChange = { value ->
-                    position = value.toInt()
-                    if (prepared) try { player?.seekTo(position) } catch (_: Exception) {}
-                },
-                valueRange = 0f..duration.coerceAtLeast(1).toFloat(),
-                enabled = prepared,
-                colors = SliderDefaults.colors(thumbColor = Color(0xFFE6A0B2), activeTrackColor = Color(0xFFE6A0B2), inactiveTrackColor = Color(0xFF67465B))
-            )
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(timeLabel(position), color = Color(0xFFE8D3D8), fontSize = 9.sp)
-                Text(timeLabel(duration), color = Color(0xFFE8D3D8), fontSize = 10.sp)
-            }
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceEvenly) {
-                TextButton(
-                    enabled = prepared,
-                    onClick = { try { player?.seekTo((position - 10000).coerceAtLeast(0)) } catch (_: Exception) {} }
-                ) { Text("↶ 10", color = Color(0xFFE8D3D8), fontSize=12.sp) }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(trackName, color = Color(0xFFFFEBD0), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines=1, overflow=TextOverflow.Ellipsis)
+                    Text("A little memory in a melody", color = softGold, fontSize = 9.sp, maxLines=1, overflow=TextOverflow.Ellipsis)
+                    Text(if (prepared) timeLabel(duration) else "Preparing…", color = softGold.copy(alpha=.8f), fontSize = 9.sp)
+                }
+                Text("♡", color = gold, fontSize = 19.sp)
                 Button(
                     enabled = prepared && error.isBlank(),
                     onClick = {
                         val p = player ?: return@Button
                         try {
                             if (playing) { p.pause(); playing = false }
-                            else {
-                                if (position >= duration && duration > 0) p.seekTo(0)
-                                p.start()
-                                playing = true
-                            }
+                            else { if (position >= duration && duration > 0) p.seekTo(0); p.start(); playing = true }
                         } catch (_: Exception) { error = "Unable to control audio playback." }
                     },
                     shape = CircleShape,
                     contentPadding = PaddingValues(0.dp),
-                    modifier = Modifier.size(44.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE6A0B2), disabledContainerColor = Color(0xFFE6A0B2).copy(alpha=.45f))
-                ) { Text(if (playing) "Ⅱ" else "▶", color = Color(0xFF211321), fontSize=18.sp) }
-                TextButton(
-                    enabled = prepared,
-                    onClick = { try { player?.seekTo((position + 10000).coerceAtMost(duration)) } catch (_: Exception) {} }
-                ) { Text("10 ↷", color = Color(0xFFE8D3D8), fontSize=12.sp) }
+                    modifier = Modifier.size(40.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor=gold, disabledContainerColor=gold.copy(alpha=.4f))
+                ) { Text(if (playing) "Ⅱ" else "▶", color=Color(0xFF171017), fontSize=16.sp) }
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("VOL", color = Color(0xFFF0C6A5), fontSize = 8.sp, letterSpacing = 1.sp)
-                Slider(
-                    value = volume,
-                    onValueChange = {
-                        volume = it
-                        try { player?.setVolume(it, it) } catch (_: Exception) {}
-                    },
-                    modifier = Modifier.weight(1f).padding(start = 8.dp),
-                    colors = SliderDefaults.colors(thumbColor = Color(0xFFE6A0B2), activeTrackColor = Color(0xFFE6A0B2), inactiveTrackColor = Color(0xFF67465B))
-                )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                Text("〰 〰 〰 〰 〰 〰 〰", color = gold.copy(alpha=.85f), fontSize=10.sp)
             }
-            if (!prepared && error.isBlank()) {
-                Text("Preparing audio…", color = Color(0xFFD99BB0), fontSize = 10.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
+            Slider(
+                value = if (duration > 0) position.toFloat().coerceIn(0f, duration.toFloat()) else 0f,
+                onValueChange = { value -> position=value.toInt(); if (prepared) try { player?.seekTo(position) } catch (_: Exception) {} },
+                valueRange = 0f..duration.coerceAtLeast(1).toFloat(),
+                enabled = prepared,
+                modifier = Modifier.height(25.dp),
+                colors = SliderDefaults.colors(thumbColor=gold, activeTrackColor=gold, inactiveTrackColor=Color(0xFF51434A))
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.SpaceBetween) {
+                Text(timeLabel(position), color=softGold, fontSize=9.sp)
+                Text(timeLabel(duration), color=softGold, fontSize=9.sp)
             }
-            if (error.isNotBlank()) Text(error, color = Color(0xFFFFB4AB), fontSize = 11.sp)
+            if (error.isNotBlank()) Text(error, color=Color(0xFFFFB4AB), fontSize=10.sp)
         }
     }
 
