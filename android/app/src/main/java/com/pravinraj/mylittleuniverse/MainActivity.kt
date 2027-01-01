@@ -554,36 +554,63 @@ class MainActivity : ComponentActivity() {
                 }
                 isImage -> {
                     val image = bitmap
-                    Box(
-                        Modifier.fillMaxWidth().aspectRatio(16f / 9f)
-                            .background(Color(0xFF08090D), RoundedCornerShape(14.dp))
-                            .border(1.dp, Gold.copy(alpha=.9f), RoundedCornerShape(14.dp)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        if (image != null) {
-                            Image(
-                                image,
-                                contentDescription = item.title,
-                                modifier = Modifier.fillMaxSize().padding(5.dp),
-                                contentScale = ContentScale.Fit
-                            )
-                        } else {
-                            Text("Image preview unavailable", color=Gold, fontSize=12.sp)
-                        }
-                        Box(
-                            Modifier.align(Alignment.TopStart).padding(9.dp)
-                                .background(Color(0xCC08090D), RoundedCornerShape(20.dp))
-                                .padding(horizontal=9.dp, vertical=4.dp)
-                        ) { Text("PHOTO", color=Color(0xFFFFD88A), fontSize=9.sp, letterSpacing=1.sp) }
-                        Box(
-                            Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(3.dp)
-                                .background(Brush.horizontalGradient(listOf(Color.Transparent, Gold, Color.Transparent)))
-                        )
-                    }
+                    if (image != null) PhotoPreviewViewer(image, item.date, file)
+                    else Text("Image preview unavailable", color=Gold, fontSize=12.sp)
                 }
                 isVideo -> VideoPreviewPlayer(file)
                 isAudio -> AudioPreview(file, item.filename ?: item.title)
                 else -> Text("Preview isn't supported for this file type. Use Open attachment.", color=Color(0xFFE0B5BD), fontSize=10.sp)
+            }
+        }
+    }
+
+    @Composable
+    private fun PhotoPreviewViewer(image: androidx.compose.ui.graphics.ImageBitmap, date: String, file: File) {
+        var opened by remember(file.absolutePath) { mutableStateOf(false) }
+        var zoom by remember(file.absolutePath) { mutableFloatStateOf(1f) }
+        val neon = Color(0xFFE45BFF)
+        val gold = Color(0xFFFFC83D)
+        Box(
+            Modifier.fillMaxWidth().aspectRatio(16f / 9f)
+                .background(Color(0xFF090610), RoundedCornerShape(15.dp))
+                .border(1.2.dp, Brush.linearGradient(listOf(neon, gold, neon)), RoundedCornerShape(15.dp))
+                .clickable { opened = true },
+            contentAlignment=Alignment.Center
+        ) {
+            Image(image, contentDescription="Open photo viewer", modifier=Modifier.fillMaxSize().padding(3.dp), contentScale=ContentScale.Fit)
+            Text("⛶", color=Color.White, fontSize=22.sp, modifier=Modifier.align(Alignment.BottomEnd).padding(10.dp))
+        }
+        if (opened) {
+            Dialog(onDismissRequest={ opened=false; zoom=1f }, properties=androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth=false)) {
+                Column(Modifier.fillMaxSize().background(Color(0xFF090610)).padding(horizontal=12.dp, vertical=18.dp)) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically) {
+                        Box(Modifier.background(Color(0xFF21102B), RoundedCornerShape(24.dp)).border(1.dp, neon, RoundedCornerShape(24.dp)).padding(horizontal=15.dp, vertical=9.dp)) {
+                            Text(date, color=Color.White, fontSize=13.sp)
+                        }
+                        Spacer(Modifier.weight(1f))
+                        TextButton(onClick={ opened=false; zoom=1f }) { Text("✕", color=gold, fontSize=25.sp) }
+                    }
+                    Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment=Alignment.Center) {
+                        Image(
+                            image,
+                            contentDescription="Full screen photo",
+                            modifier=Modifier.fillMaxWidth().graphicsLayer(scaleX=zoom, scaleY=zoom),
+                            contentScale=ContentScale.Fit
+                        )
+                    }
+                    Row(
+                        Modifier.fillMaxWidth().background(Color(0xE619071F), RoundedCornerShape(30.dp))
+                            .border(1.2.dp, Brush.horizontalGradient(listOf(neon, gold, neon)), RoundedCornerShape(30.dp))
+                            .padding(horizontal=8.dp, vertical=8.dp),
+                        horizontalArrangement=Arrangement.SpaceEvenly,
+                        verticalAlignment=Alignment.CenterVertically
+                    ) {
+                        TextButton(onClick={ zoom=(zoom-0.25f).coerceAtLeast(1f) }) { Text("−", color=Color.White, fontSize=25.sp) }
+                        Text(if (zoom==1f) "Fit" else (zoom*100).toInt().toString()+"%", color=Color.White, fontSize=12.sp)
+                        TextButton(onClick={ zoom=(zoom+0.25f).coerceAtMost(4f) }) { Text("+", color=Color.White, fontSize=25.sp) }
+                        TextButton(onClick={ zoom=1f }) { Text("Reset", color=gold, fontSize=12.sp) }
+                    }
+                }
             }
         }
     }
