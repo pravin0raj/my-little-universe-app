@@ -9,6 +9,11 @@ import android.graphics.BitmapFactory
 import android.widget.VideoView
 import android.widget.MediaController
 import android.os.Bundle
+import android.os.Build
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.core.app.ActivityCompat
+import com.google.firebase.messaging.FirebaseMessaging
 import android.provider.OpenableColumns
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -102,6 +107,11 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 7001)
+        }
+        FirebaseMessaging.getInstance().subscribeToTopic("universe_updates")
         window.statusBarColor = android.graphics.Color.rgb(4, 14, 37)
         window.navigationBarColor = android.graphics.Color.rgb(3, 9, 27)
         setContent { UniverseApp() }
